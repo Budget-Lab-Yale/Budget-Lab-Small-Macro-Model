@@ -24,6 +24,11 @@
 // GDP growth from data.history_growth, which js/export-data.R computes from
 // two years of one data vintage (the history file's previous-year row can be
 // from an earlier vintage).
+//
+// This table, not the Shiny app, governs every history-year value. The one
+// place they differ: avg_rate_on_debt here is the history file's RG, while
+// the app's add_fy2025_to_results() copies RG from the first forecast year.
+// The app is being retired and is not being changed to match.
 // =============================================================================
 
 import { readFileSync, writeFileSync } from 'node:fs';

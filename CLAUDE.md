@@ -19,11 +19,15 @@ interactives.budgetlab.yale.edu/tools/blsmm/.
   baseline is frozen in `data/baselines/cbo_2026_02/`. A scenario file dated for that baseline
   declares `baseline = "cbo_2026_02"`, and the runner, the app, the export and the fixture script
   stop when a scenario is loaded for a baseline other than the one it declares.
-- **`js/blsmm-model.js` and `js/model-data.json` are vendored** into `budget-lab-interactives` at
-  `tools/blsmm/vendor/blsmm-model/`, pinned to a tag or commit of this repo. That repo's CI
-  re-downloads both files at the pinned ref and fails on any difference, so the ref must be pushed.
-  Their public shape (`simulate`, `zeroDeltas`, `DELTA_KEYS`, `OUTPUT_COLUMNS`, the JSON keys) is
-  an interface the interactive depends on.
+- **`js/blsmm-model.js`, `js/model-data.json` and `js/reference-values.mjs` are vendored** into
+  `budget-lab-interactives` at `tools/blsmm/vendor/blsmm-model/`, pinned to a tag or commit of this
+  repo. That repo's CI re-downloads all three at the pinned ref and fails on any difference, so the
+  ref must be pushed. Their public shape (`simulate`, `zeroDeltas`, `DELTA_KEYS`, `OUTPUT_COLUMNS`,
+  the JSON keys, and `reference-values.mjs`'s command line and CSV columns, which the interactive's
+  tests check its charts against) is an interface the interactive depends on.
+- **`js/reference-values.mjs` governs the history-year display values**, not the Shiny app. The
+  history-year average rate on debt is the history file's RG; the app copies the first forecast
+  year's RG and is not being fixed.
 - **Changing a preset value changes published output.** `scenarios/inputs/ai_s2_prod_lf.R`,
   `alt_persistent_inflation.R` and `alt_military_conflict.R` feed the article figures, the Shiny
   app, and (through `model-data.json`) the interactive's preset buttons.
