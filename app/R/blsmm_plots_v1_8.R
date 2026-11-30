@@ -666,9 +666,10 @@ output$plot_real_gdp_growth <- renderPlotly({
   th <- plot_theme()
   baseline_only <- is_baseline_only(data)
 
-  # Exclude FY2025 from growth chart (growth should start from FY2026)
-  # FY2025 is the base year for growth calculation
-  valid_idx <- !is.na(data$baseline$real_gdp_growth) & data$baseline$fy_label != "FY2025"
+  # Exclude the history year from the growth chart; it is the base year for
+  # first-year growth, so the chart starts in FIRST_FORECAST_YEAR
+  valid_idx <- !is.na(data$baseline$real_gdp_growth) &
+    data$baseline$fy_label != paste0("FY", FIRST_FORECAST_YEAR - 1)
 
   p <- plot_ly()
 

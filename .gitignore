@@ -128,6 +128,9 @@ $RECYCLE.BIN/
 # results/
 # output/
 
+# Local review notes (not tracked)
+.review/
+
 # Temporary test files
 scratch/
 temp/
@@ -153,3 +156,9 @@ scenarios/figures/dashboards/
 
 # Generated plot outputs: all figures are regenerated locally and not tracked
 scenarios/figures/
+
+# ==============================================================================
+# JS model (js/): R reference runs are regenerated, never committed
+# ==============================================================================
+js/test/fixtures/
+js/node_modules/

@@ -1,0 +1,3 @@
+"variable","fy","value","unit","source","rule"
+"CPI_U_index",2025,320.020833333333,"1982-84=100, seasonally adjusted","fy_actuals_cpiu","mean of 12 published months"
+"CPI_U_index",2026,330.19039519752,"1982-84=100, seasonally adjusted","fy_actuals_cpiu","mean of 12 months; 2025-Oct (not published by BLS) is the geometric mean of the adjacent months"

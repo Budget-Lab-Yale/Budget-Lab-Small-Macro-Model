@@ -66,7 +66,7 @@ test_that("kappa keeps the calendar ramp through ten and stays capped thereafter
 test_that("simulation and scenario override infer the extended input horizon", {
   source("scenarios/lib/run_scenario.R", local = TRUE)
   ci <- build_ltbo_calibration_inputs(end_year = 2040)
-  history <- read.csv("data/blsmm_v1_8_historical.csv", check.names = FALSE)
+  history <- read.csv("data/baselines/cbo_2026_02/blsmm_v1_8_historical.csv", check.names = FALSE)
   direct <- simulate_blsmm_v1_8(
     baseline_exog = ci$baseline_exog, baseline_resid = ci$baseline_resid,
     hist_data = history, verbose = FALSE

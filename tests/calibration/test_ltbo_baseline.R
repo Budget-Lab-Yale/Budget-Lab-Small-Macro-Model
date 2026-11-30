@@ -18,7 +18,7 @@ on.exit(setwd(old_wd), add = TRUE)
 source("model/v1_8/calibration.R")
 source("calibration/R/build_calibration_inputs.R")
 
-hist_data <- read.csv("data/blsmm_v1_8_historical.csv", check.names = FALSE)
+hist_data <- read.csv("data/baselines/cbo_2026_02/blsmm_v1_8_historical.csv", check.names = FALSE)
 ci <- build_ltbo_calibration_inputs(end_year = 2045)
 fs <- build_ltbo_forcing_spec(ci$forced_targets, create_forcing_spec)
 res <- calibrate_residuals_v1_8(ci$baseline_exog, ci$baseline_resid, hist_data,
@@ -26,7 +26,7 @@ res <- calibrate_residuals_v1_8(ci$baseline_exog, ci$baseline_resid, hist_data,
 
 test_that("spliced inputs are well-formed and continuous", {
   expect_equal(ci$years, 2026:2045)
-  expect_equal(names(ci$baseline_exog), names(read.csv("data/blsmm_v1_8_forecast_exog.csv", check.names = FALSE)))
+  expect_equal(names(ci$baseline_exog), names(read.csv("data/baselines/cbo_2026_02/blsmm_v1_8_forecast_exog.csv", check.names = FALSE)))
   expect_false(anyNA(ci$baseline_exog))
   expect_false(anyNA(ci$forced_targets))
   # seam continuity: 2035 vs 2036 within a smooth step for each forced target
@@ -53,7 +53,7 @@ test_that("forced solution hits the targets", {
 })
 
 test_that("overlap 2026-2035 reproduces the original v1.8 baseline", {
-  b <- run_baseline_v1_8(verbose = FALSE)
+  b <- run_baseline_v1_8(verbose = FALSE, data_dir = "data/baselines/cbo_2026_02")
   ov <- 1:10
   for (v in c("xgap", "U", "PI", "RF", "MPE10", "TP", "R10", "RG", "D_pct_GDP"))
     expect_lt(max(abs(res$forced[[v]][ov] - b[[v]])), 1e-6, label = v)

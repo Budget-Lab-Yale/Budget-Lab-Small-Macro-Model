@@ -1,0 +1,232 @@
+survey: 2026Q1
+fiscal_rule: current_block
+tariff_adjustment:
+  enabled: false
+sources:
+  median_level: spf_median_level
+  median_growth: spf_median_growth
+  cbo_economic: cbo_economic
+# SPF Q1 release, page 18; manifest spf_q1_release_staged (citation only).
+survey_metadata:
+  2026Q1:
+    quarter: 2026Q1
+    response_deadline: "response deadline 2026-03-02 (release p. 8)"
+    release_page: spfQ126.pdf
+    long_run_citations:
+      RGDP10: p. 19
+      PROD10: p. 19
+      BILL10: p. 19
+      BOND10: p. 19
+      PCE10: p. 18
+      PCE5YR: p. 18
+      PCE05YF05: p. 18
+  2025Q3:
+    quarter: 2025Q3
+    response_deadline: response deadline unavailable in supplied releases
+    release_page: spfq326.pdf
+    long_run_citations:
+      UBAR: p. 7 (includes 2025Q3 and 2026Q3 estimates)
+baseline_files:
+  exog: data/baselines/cbo_2026_02/blsmm_v1_8_forecast_exog.csv
+  history: data/baselines/cbo_2026_02/blsmm_v1_8_historical.csv
+  resid: data/baselines/cbo_2026_02/blsmm_v1_8_forecast_resid.csv
+nairu_survey: 2025Q3
+window:
+  first_forecast_year: 2026.0
+  end_year: 2035.0
+  diagnostic_end_year: 2036.0
+constants:
+  fy_weight: 0.75
+  okun: 0.5999999999999999777955
+  gap_weight: 2.0
+  inflation_step: 0.0200000000000000004163
+  inflation_weight: 0.5
+  term_horizon: 10.0
+  interpolation_years: 4.0
+  index_offset: 3.0
+  wedge_weights:
+  - 0.6666666666666666296592
+  - 0.3333333333333333148296
+  - 0.0
+  - 0.0
+# FY2025 growth ratios from the construction workbook sheet
+# named Haver: BEA NIPA real GDP (T37), GDP and PCE chain price indexes (R37,
+# S37), BLS nonfarm business output per hour (N37), and real GDP per employed
+# worker from BEA and BLS series (Q37), retrieved through Haver Analytics.
+haver:
+  N37: 1.0243557578735913438095
+  Q37: 1.016735547100466430237
+  R37: 1.0263447620308145946666
+  S37: 1.0257819318951713061239
+  T37: 1.0220874021597528003014
+mapping:
+  forced_rows:
+    xgap:
+      row: r50_hybrid_output_gap
+      suffix: xgap
+    U:
+      row: r70_unemployment
+      suffix: u
+    PI:
+      row: r65_pgdp_inflation
+      suffix: pi
+    RF:
+      row: r78_ffr
+      suffix: rf
+    MPE10:
+      row: r93_mpe10
+      suffix: mpe
+    TP:
+      row: r94_term_premium
+      suffix: tp
+  inflation_target_delta: 0.1100000000000000005551
+  real_potential_anchor: 23709.2900000000008731149137
+  real_gdp_for_gap: 23733.1439630050008418038487
+  other_delta: 0.0
+rules:
+  pce_fy_conversion: typed
+  output_gap: typed
+  labor_force: typed
+  productivity: typed
+  pce_tail: typed
+  inflation_anchor: typed
+  potential_anchor: typed
+annual:
+  RGDP:
+    '2025': 1.8999999999999999111822
+    '2026': 2.5
+    '2027': 2.1000000000000000888178
+    '2028': 2.1000000000000000888178
+    '2029': 1.8999999999999999111822
+  UNEMP:
+    '2025': 4.2000000000000001776357
+    '2026': 4.5
+    '2027': 4.4000000000000003552714
+    '2028': 4.4000000000000003552714
+    '2029': 4.4000000000000003552714
+  TBILL:
+    '2025': 4.0999999999999996447286
+    '2026': 3.4399999999999999467093
+    '2027': 3.0
+    '2028': 2.9399999999999999467093
+    '2029': 2.9900000000000002131628
+  TBOND:
+    '2025': 4.2999999999999998223643
+    '2026': 4.0700000000000002842171
+    '2027': 3.9900000000000002131628
+    '2028': 3.9399999999999999467093
+    '2029': 3.9900000000000002131628
+  PCE:
+    '2025': 2.7999999999999998223643
+    '2026': 2.7000000000000001776357
+    '2027': 2.2999999999999998223643
+    '2028': 2.2000000000000001776357
+last_survey_year:
+  RGDP: 2029.0
+  UNEMP: 2029.0
+  TBILL: 2029.0
+  TBOND: 2029.0
+  PCE: 2028.0
+long_run_surveys:
+  RGDP10: 2026Q1
+  PROD10: 2026Q1
+  BILL10: 2026Q1
+  BOND10: 2026Q1
+long_run:
+  RGDP10: 2.1000000000000000888178
+  PROD10: 1.8000000000000000444089
+  PCE10: 2.2000000000000001776357
+  BILL10: 3.0
+  BOND10: 4.0
+  PCE5YR: 2.2000000000000001776357
+  PCE05YF05: 2.1000999999999998557598
+  UBAR: 4.25
+cbo:
+  potential_growth:
+    '2025': 2.5120000000000000106581
+    '2026': 2.2490000000000001101341
+    '2027': 2.1600000000000001421085
+    '2028': 2.1139999999999998792077
+    '2029': 2.053999999999999825917
+    '2030': 2.0230000000000001314504
+    '2031': 1.9879999999999999893419
+    '2032': 1.9190000000000000390799
+    '2033': 1.862000000000000099476
+    '2034': 1.8240000000000000657252
+    '2035': 1.7900000000000000355271
+    '2036': 1.7709999999999999076294
+  gap:
+    '2025': 1.0
+    '2026': 1.1000000000000000888178
+    '2027': 0.9000000000000000222045
+    '2028': 0.5999999999999999777955
+    '2029': 0.2999999999999999888978
+    '2030': 0.0
+    '2031': -0.2000000000000000111022
+    '2032': -0.2999999999999999888978
+    '2033': -0.4000000000000000222045
+    '2034': -0.5
+    '2035': -0.5
+    '2036': -0.5
+  nairu:
+    '2025': 4.4080000000000003623768
+    '2026': 4.3970000000000002415845
+    '2027': 4.3810000000000002273737
+    '2028': 4.3600000000000003197442
+    '2029': 4.3349999999999999644729
+    '2030': 4.3079999999999998294697
+    '2031': 4.2820000000000000284217
+    '2032': 4.2599999999999997868372
+    '2033': 4.2400000000000002131628
+    '2034': 4.2190000000000003055334
+    '2035': 4.1980000000000003979039
+    '2036': 4.1760000000000001563194
+  lf:
+    '2026': 0.6400205179619700146532
+    '2027': 0.4314963366250701426452
+    '2028': 0.4198385236447332857779
+    '2029': 0.4238261508775265085092
+    '2030': 0.4477714364141682779064
+    '2031': 0.4839196351815289176557
+    '2032': 0.456659811103743429328
+    '2033': 0.4269479146104204758672
+    '2034': 0.4116543675798167711832
+    '2035': 0.3965435275035567030955
+  prod:
+    '2026': 1.6002338241204228097558
+    '2027': 1.7217447588910195221956
+    '2028': 1.6876533346531052970363
+    '2029': 1.624184778829973474501
+    '2030': 1.5694913862700277107365
+    '2031': 1.4967397747480681857724
+    '2032': 1.4567488286279406395352
+    '2033': 1.4292909800945885478995
+    '2034': 1.4072153645732665694368
+    '2035': 1.3889595522767805846343
+parameters:
+  lf_increment: 0.1667492825477499551745
+  productivity_plateau: 1.6879999999999999449329
+  alternate_plateau: 1.4459999999999999520384
+  gap:
+  - 8.3900966685354001269064e-07
+  - 3.2497726239561210981321e+00
+  - 2.5236631388130845721207e+00
+  pce:
+  - 2.1000000000000000888178
+  - 0.1335426466814232659974
+  - 0.2404604861405179594414
+  # CBO published 2031-2035 average growth: GDP per employed worker minus NFB productivity.
+  # Construction workbook C29 (1.33), C30 (1.649), C31 (=C29-C30).
+  # Derived Q1 variant uses the Q1 R65/R66 start and decay convention.
+  pce_initial_amplitude: 0.1335426466814232659974
+  pce_fixed_decay: 0.2404604861405179594414
+  productivity_wedge: -0.318999999999999950262
+  funds_bill_spread: 0.2099999999999999922284
+tail:
+  average_first_year: 2026.0
+  average_end_year: 2035.0
+  unemployment_endpoint: 2036.0
+  productivity_plateau_year: 2029.0
+  pce_index_origin: 2028.0
+boundary: annual_weights
+ltbo_config: calibration/config/cbo_ltbo_2026.yaml

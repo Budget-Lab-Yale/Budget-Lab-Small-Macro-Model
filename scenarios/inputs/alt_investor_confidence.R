@@ -53,6 +53,8 @@ scenario <- list(
   id    = "alt_investor_confidence",
   label = "Investor confidence scenario",
   color = "#2166AC",
+  # Paths are dated FY2026-FY2035 for the February 2026 CBO baseline.
+  baseline = "cbo_2026_02",
   resid_override = list(
     epstp  = tp_resid,
     epsrg  = rg_resid,

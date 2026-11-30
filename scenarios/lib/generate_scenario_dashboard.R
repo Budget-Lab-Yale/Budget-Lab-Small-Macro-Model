@@ -16,6 +16,7 @@
 
 source("scenarios/lib/blsmm_theme.R")
 source("scenarios/lib/plot_helpers.R")
+source("scenarios/lib/figure_baselines.R")
 
 generate_scenario_dashboard <- function(scenario_id,
                                         scenario_label = NULL,
@@ -43,6 +44,11 @@ generate_scenario_dashboard <- function(scenario_id,
   if (!(scenario_label %in% names(bl_linetypes))) bl_linetypes[[scenario_label]] <<- "solid"
 
   results <- setNames(list(baseline, scenario), c("Baseline", scenario_label))
+  check_figure_baselines(
+    setNames(list(baseline, scenario), c("baseline", scenario_id)),
+    ids = c("baseline", scenario_id),
+    figure_set = paste("dashboard for", scenario_id),
+    published = "The dashboard compares a scenario with results/baseline.rds, which runs on the default baseline.")
 
   out_dir <- file.path(out_root, scenario_id)
   dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)

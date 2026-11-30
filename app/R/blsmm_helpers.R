@@ -4,14 +4,23 @@ TABLE_ROW_DELTA <- 2
 TABLE_ROW_LEVEL <- 3
 TABLE_FIRST_DATA_COL <- 2
 
+# FIRST_FORECAST_YEAR is set in app.R from the default baseline's first
+# exogenous row.
+
 # Create fiscal year labels
-create_fy_labels <- function(start_year = 2026, n_years = N_PERIODS) {
+create_fy_labels <- function(start_year = FIRST_FORECAST_YEAR, n_years = N_PERIODS) {
   paste0("FY", start_year:(start_year + n_years - 1))
 }
 
-# Create fiscal year labels for plots including historical FY2025
-create_fy_labels_with_history <- function(start_year = 2025, n_years = 11) {
+# Create fiscal year labels for plots including the history year
+create_fy_labels_with_history <- function(start_year = FIRST_FORECAST_YEAR - 1,
+                                          n_years = N_PERIODS + 1) {
   paste0("FY", start_year:(start_year + n_years - 1))
+}
+
+# Forecast window for chart descriptions, e.g. "FY2027–FY2036"
+forecast_span_label <- function() {
+  paste0("FY", FIRST_FORECAST_YEAR, "\u2013FY", FIRST_FORECAST_YEAR + N_PERIODS - 1)
 }
 
 # Create baseline data for input tables (3 rows: baseline, delta, level)
@@ -75,9 +84,32 @@ map_tables_to_user_deltas <- function(table_deltas, n_periods = N_PERIODS) {
   return(user_deltas)
 }
 
+# Identifier of the default baseline in data/, written by
+# calibration/R/install_default_baseline.R.
+read_default_baseline_id <- function(data_dir = "data") {
+  path <- file.path(data_dir, "blsmm_v1_8_baseline_id.txt")
+  if (!file.exists(path)) stop("Missing baseline identifier file: ", path)
+  id <- readLines(path, warn = FALSE)
+  if (length(id) != 1L || !grepl("^[a-z0-9]+(_[a-z0-9]+)*$", id)) {
+    stop(path, " must hold one line: the baseline identifier (lowercase letters, digits, underscores)")
+  }
+  id
+}
+
+# Stops when a scenario declares a baseline other than `baseline_id`, the
+# baseline it is being loaded for. A scenario without a `baseline` field is
+# dated for the default baseline.
+check_scenario_declared_baseline <- function(scenario, path, baseline_id) {
+  declared <- scenario[["baseline", exact = TRUE]]
+  if (is.null(declared) || identical(declared, baseline_id)) return(invisible(TRUE))
+  stop(sprintf("Scenario file '%s' declares baseline '%s', but it is being loaded for baseline '%s'",
+               path, paste(declared, collapse = ", "), baseline_id))
+}
+
 # Source a scenarios/inputs/*.R file and return the `scenario` list it
-# defines. Errors clearly if the file does not define `scenario`.
-load_scenario_file <- function(path) {
+# defines. Errors clearly if the file does not define `scenario`, or if it
+# declares a baseline other than `baseline_id`.
+load_scenario_file <- function(path, baseline_id) {
   if (!file.exists(path)) {
     stop(sprintf("Scenario file not found: %s", path))
   }
@@ -86,7 +118,120 @@ load_scenario_file <- function(path) {
   if (is.null(env$scenario)) {
     stop(sprintf("File '%s' does not define `scenario`", path))
   }
+  check_scenario_declared_baseline(env$scenario, path, baseline_id)
   env$scenario
+}
+
+# ==============================================================================
+# HISTORY-YEAR DISPLAY VALUES
+# ==============================================================================
+# The history file holds model inputs, and its row before the history year
+# can come from an earlier data vintage than the history-year row, so
+# displayed quantities that need two years or series the history file lacks
+# are computed from the fiscal-year actuals, which hold one vintage. Values
+# are read by variable name and fiscal year from the variable, fy, and value
+# columns.
+
+history_actuals_path <- function(history_year) {
+  sprintf("calibration/inputs/fy%d_actuals.csv", history_year)
+}
+
+read_history_actual <- function(actuals, path, name, fy) {
+  v <- actuals$value[actuals$variable == name & actuals$fy == fy]
+  if (length(v) != 1L || !is.finite(v)) {
+    stop(sprintf("%s needs exactly one finite %s row for fiscal year %d", path, name, fy))
+  }
+  v
+}
+
+# `hist_row` is the history file's row for `history_year`. Returns
+# receipts_outlays (receipts and outlays as ratios to nominal potential GDP,
+# the forecast_exog concept, and as display shares under the formulas the
+# app applies to the forecast series) and growth (real GDP growth from the
+# year before, both years from the actuals).
+history_year_display <- function(hist_row, history_year,
+                                 path = history_actuals_path(history_year)) {
+  if (nrow(hist_row) != 1L || hist_row$year != history_year) {
+    stop("history_year_display needs the history file's single row for ", history_year)
+  }
+  if (!file.exists(path)) stop("Missing fiscal-year actuals for ", history_year, ": ", path)
+  actuals <- read.csv(path, stringsAsFactors = FALSE)
+  if (!all(c("variable", "fy", "value") %in% names(actuals))) {
+    stop(path, " lacks a variable, fy, or value column")
+  }
+  actual <- function(name, fy = history_year) read_history_actual(actuals, path, name, fy)
+  h <- hist_row
+
+  receipts <- actual("receipts")
+  outlays <- actual("outlays")
+  # Tie-out: receipts - outlays + net interest = primary balance, in billions
+  # of dollars, to 1e-6 (the history row's BUDP is built from the same totals).
+  gap <- receipts - outlays + h$NI - h$BUDP
+  if (abs(gap) > 1e-6) {
+    stop(sprintf("%s receipts - outlays + history NI differs from history BUDP by %g billion for %d",
+                 path, gap, history_year))
+  }
+  primary_outlays <- outlays - h$NI
+  rgfr_star <- receipts / h[["GDP$star"]] * 100
+  rgfop_star <- primary_outlays / h[["GDP$star"]] * 100
+  # The history row's rbudp_star is BUDP / GDP$star; the two ratios must
+  # difference to it.
+  if (abs(rgfr_star - rgfop_star - h$rbudp_star) > 1e-9) {
+    stop(sprintf("History rgfr_star - rgfop_star differs from rbudp_star for %d", history_year))
+  }
+  potential_ratio <- h$GDPstar / h$GDP
+
+  # Real GDP growth: both years from the actuals. The history-year value
+  # must equal the history row's GDP, which the first forecast year grows
+  # from, to 1e-6 billion dollars.
+  gdp <- actual("GDP")
+  gdp_prev <- actual("GDP", history_year - 1L)
+  if (abs(gdp - h$GDP) > 1e-6) {
+    stop(sprintf("%s GDP for %d (%s) differs from the history row's GDP (%s)",
+                 path, history_year, format(gdp, digits = 15), format(h$GDP, digits = 15)))
+  }
+
+  list(
+    receipts_outlays = list(
+      year = history_year,
+      rgfr_star = rgfr_star,
+      rgfop_star = rgfop_star,
+      receipts_pct_gdp = rgfr_star * potential_ratio,
+      primary_outlays_pct_gdp = rgfop_star * potential_ratio,
+      total_outlays_pct_gdp = rgfop_star * potential_ratio + h$NI / h[["GDP$"]] * 100
+    ),
+    growth = list(
+      year = history_year,
+      real_gdp_growth = (gdp / gdp_prev - 1) * 100
+    )
+  )
+}
+
+# ==============================================================================
+# BASELINE CACHE
+# ==============================================================================
+# data/baseline_v1_8_cached.rds, written by cache_baseline.R, holds the
+# baseline solve and the three input frames it was solved from. The app uses
+# the cache only when those frames are identical to the current default
+# input files.
+check_baseline_cache <- function(cached, baseline_exog, baseline_resid, hist_data,
+                                 cache_file = "data/baseline_v1_8_cached.rds") {
+  files <- c(baseline_exog = "data/blsmm_v1_8_forecast_exog.csv",
+             baseline_resid = "data/blsmm_v1_8_forecast_resid.csv",
+             hist_data = "data/blsmm_v1_8_historical.csv")
+  if (!all(names(files) %in% names(cached$inputs))) {
+    stop(cache_file, " does not record the input files it was solved from; rerun cache_baseline.R")
+  }
+  current <- list(baseline_exog = baseline_exog, baseline_resid = baseline_resid, hist_data = hist_data)
+  for (v in names(files)) {
+    if (!identical(cached$inputs[[v]], current[[v]])) {
+      stop(cache_file, " was solved from a different ", files[[v]], "; rerun cache_baseline.R")
+    }
+  }
+  if (!identical(as.numeric(cached$data$year), as.numeric(baseline_exog$year))) {
+    stop(cache_file, " covers different years from ", files[["baseline_exog"]], "; rerun cache_baseline.R")
+  }
+  invisible(TRUE)
 }
 
 # Inverse of map_tables_to_user_deltas(): convert a scenario list's
@@ -367,7 +512,7 @@ BLSMM_SHAPE_CHOICES_SHOCK <- c(
 #' Render the year-by-year native input strip for one input category.
 #'
 #' Returns a CSS-grid table with 4 rows and 11 columns:
-#'   row 1: (blank) | FY26 | FY27 | ... | FY35   (year headers)
+#'   row 1: (blank) | FY27 | FY28 | ... | FY36   (year headers, from FIRST_FORECAST_YEAR)
 #'   row 2: Baseline        | baseline values    (textOutput, muted)
 #'   row 3: Input Delta     | numericInputs      (editable)
 #'   row 4: Scenario Level  | level values       (textOutput, muted)
@@ -381,7 +526,7 @@ BLSMM_SHAPE_CHOICES_SHOCK <- c(
 #' where <table_id> is `paste0("table_", table_key)`, matching the
 #' names(table_state) keys the server uses.
 year_by_year_input_strip <- function(table_key, n_years = N_PERIODS,
-                                     start_year = 2026) {
+                                     start_year = FIRST_FORECAST_YEAR) {
   table_id <- paste0("table_", table_key)
   years <- seq(start_year, start_year + n_years - 1)
 
@@ -452,10 +597,10 @@ year_by_year_input_strip <- function(table_key, n_years = N_PERIODS,
 #'
 #' Server inputs created (example for `table_key = "productivity"`):
 #'   input$shape_productivity, input$magnitude_productivity,
-#'   input$delta_table_productivity_fy2026 ... _fy2035
+#'   input$delta_table_productivity_fy<first forecast year> ... _fy<last>
 #' Server outputs expected:
-#'   output$baseline_table_productivity_fy2026..fy2035
-#'   output$level_table_productivity_fy2026..fy2035
+#'   output$baseline_table_productivity_fy<first>..fy<last>
+#'   output$level_table_productivity_fy<first>..fy<last>
 #'
 #' @param table_key Short key used to derive input/output ids. The
 #'   per-year strip uses the full table_id (prefixed "table_").

@@ -29,6 +29,8 @@ files = [
   '/data/blsmm_v1_8_forecast_exog.csv',
   '/data/blsmm_v1_8_forecast_resid.csv',
   '/data/blsmm_v1_8_historical.csv',
+  '/data/blsmm_v1_8_baseline_id.txt',
+  '/calibration/inputs/fy2026_actuals.csv',
   '/.posit/publish/Budget-Lab-Small-Macro-Model-75LB.toml',
   '/.posit/publish/deployments/deployment-8OH4.toml'
 ]

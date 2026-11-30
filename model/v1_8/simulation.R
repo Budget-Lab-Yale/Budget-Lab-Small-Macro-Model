@@ -421,31 +421,52 @@ simulate_blsmm_v1_8 <- function(n_periods = nrow(baseline_exog),
   return(results)
 }
 
+#' Read a Baseline Input Set (v1.8)
+#'
+#' Reads the three input files that define a baseline: forecast exogenous
+#' paths, forecast residuals, and history. `data/` holds the default baseline;
+#' `data/baselines/cbo_2026_02/` holds the February 2026 CBO baseline.
+#'
+#' @param data_dir Directory holding blsmm_v1_8_forecast_exog.csv,
+#'   blsmm_v1_8_forecast_resid.csv, and blsmm_v1_8_historical.csv
+#' @return List with baseline_exog, baseline_resid, and hist_data, the
+#'   argument names simulate_blsmm_v1_8() and run_scenario() take
+read_baseline_v1_8 <- function(data_dir = "data") {
+  files <- c(baseline_exog = "blsmm_v1_8_forecast_exog.csv",
+             baseline_resid = "blsmm_v1_8_forecast_resid.csv",
+             hist_data = "blsmm_v1_8_historical.csv")
+  lapply(files, function(f) {
+    path <- file.path(data_dir, f)
+    if (!file.exists(path)) stop("Missing baseline input file: ", path)
+    read.csv(path, check.names = FALSE)
+  })
+}
+
 #' Run Baseline Scenario (v1.8)
 #'
 #' Convenience wrapper for baseline simulation
 #'
-#' @param n_periods Number of periods (default 10)
+#' @param n_periods Number of periods (NULL for the baseline_exog row count)
 #' @param params Parameters (NULL for defaults)
 #' @param expectations_speed Fast expectations flag
 #' @param verbose Verbose output
 #' @param diagnostics Keep calibration diagnostics (see simulate_blsmm_v1_8)
+#' @param data_dir Directory of the baseline input files (see read_baseline_v1_8)
 #' @return Baseline simulation results
-run_baseline_v1_8 <- function(n_periods = 10, params = NULL,
+run_baseline_v1_8 <- function(n_periods = NULL, params = NULL,
                               expectations_speed = FALSE, verbose = TRUE,
-                              diagnostics = FALSE) {
+                              diagnostics = FALSE, data_dir = "data") {
 
   # Load data
-  baseline_exog <- read.csv("data/blsmm_v1_8_forecast_exog.csv", check.names = FALSE)
-  baseline_resid <- read.csv("data/blsmm_v1_8_forecast_resid.csv", check.names = FALSE)
-  hist_data <- read.csv("data/blsmm_v1_8_historical.csv", check.names = FALSE)
+  inputs <- read_baseline_v1_8(data_dir)
+  if (is.null(n_periods)) n_periods <- nrow(inputs$baseline_exog)
 
   # Run simulation
   results <- simulate_blsmm_v1_8(
     n_periods = n_periods,
-    baseline_exog = baseline_exog,
-    baseline_resid = baseline_resid,
-    hist_data = hist_data,
+    baseline_exog = inputs$baseline_exog,
+    baseline_resid = inputs$baseline_resid,
+    hist_data = inputs$hist_data,
     user_deltas = NULL,  # Baseline: no user deltas
     forcing_spec = NULL,  # Baseline: no forcing
     params = params,

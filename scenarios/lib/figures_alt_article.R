@@ -1,10 +1,20 @@
 source("scenarios/lib/blsmm_theme.R")
 source("scenarios/lib/plot_helpers.R")
+source("scenarios/lib/figure_baselines.R")
+
+baseline <- readRDS("scenarios/results/baseline.rds")
+
+# Each figure pairs the baseline with one scenario. Stop before plotting any
+# figure unless every pair shares one baseline.
+for (id in c("ai_s2_prod_lf", "alt_persistent_inflation", "alt_investor_confidence", "alt_military_conflict")) {
+  check_figure_baselines(
+    setNames(list(baseline, readRDS(file.path("scenarios/results", paste0(id, ".rds")))), c("baseline", id)),
+    ids = c("baseline", id),
+    figure_set = "alternate-scenarios article", published = published_alt_article)
+}
 
 out_dir <- "scenarios/figures/alt_article"
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
-
-baseline <- readRDS("scenarios/results/baseline.rds")
 
 # Helper: make a 4-panel grid for {Budget, Debt, <third>, <fourth>}
 four_panel <- function(results, third_var, third_title, third_ylab,

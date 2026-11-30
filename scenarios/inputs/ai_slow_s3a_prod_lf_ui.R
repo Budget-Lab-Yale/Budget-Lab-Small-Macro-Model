@@ -18,6 +18,8 @@ scenario <- list(
   id    = "ai_slow_s3a_prod_lf_ui",
   label = "Slow S3a: Prod+LF+UI",
   color = "#4DAC26",
+  # Paths are dated FY2026-FY2035 for the February 2026 CBO baseline.
+  baseline = "cbo_2026_02",
   user_deltas = list(
     user_delta_prod = c(0.081,
       -0.041,

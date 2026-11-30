@@ -22,11 +22,11 @@ baseline_exog_v1_8 <<- read.csv('data/blsmm_v1_8_forecast_exog.csv', check.names
 baseline_resid_v1_8 <<- read.csv('data/blsmm_v1_8_forecast_resid.csv', check.names = FALSE)
 hist_data_v1_8 <<- read.csv('data/blsmm_v1_8_historical.csv', check.names = FALSE)
 
-# Set parameters
-N_PERIODS <- 10
+# The horizon is the number of forecast years in the default baseline
+N_PERIODS <- nrow(baseline_exog_v1_8)
 
 # Function to run baseline (same as in blsmm_server.R)
-run_baseline_v1_8 <- function(n_periods = 10, params = NULL,
+run_baseline_v1_8 <- function(n_periods = N_PERIODS, params = NULL,
                               expectations_speed = FALSE, verbose = FALSE) {
 
   # Use default parameters if none provided
@@ -65,13 +65,19 @@ end_time <- Sys.time()
 computation_time <- as.numeric(difftime(end_time, start_time, units = "secs"))
 
 # Add metadata to the cached object
+# The input frames are stored so the app can check that the cache was solved
+# from the current default files (check_baseline_cache() in
+# app/R/blsmm_helpers.R).
 cached_baseline <- list(
   data = baseline_v1_8,
+  inputs = list(baseline_exog = baseline_exog_v1_8,
+                baseline_resid = baseline_resid_v1_8,
+                hist_data = hist_data_v1_8),
   timestamp = Sys.time(),
   n_periods = N_PERIODS,
   computation_time = computation_time,
   r_version = R.version.string,
-  cache_version = "1.0"
+  cache_version = "2.0"
 )
 
 # Ensure data directory exists

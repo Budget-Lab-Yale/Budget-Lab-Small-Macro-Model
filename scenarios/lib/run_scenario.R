@@ -6,17 +6,61 @@ source("model/v1_8/simulation.R")
 source("model/v1_8/user_deltas.R")
 source("app/R/blsmm_helpers.R")
 
-# Load baseline data once
-.baseline_exog  <- read.csv("data/blsmm_v1_8_forecast_exog.csv",
-                            check.names = FALSE)
-.baseline_resid <- read.csv("data/blsmm_v1_8_forecast_resid.csv",
-                            check.names = FALSE)
-.hist_data      <- read.csv("data/blsmm_v1_8_historical.csv",
-                            check.names = FALSE)
+# Load the default baseline (data/) once. A scenario whose paths are dated for
+# a frozen baseline in data/baselines/ names that folder in its `baseline`
+# field, and run_scenario() runs it on that baseline. To run a scenario on
+# another baseline, add that baseline's three frames to the scenario, for
+# example:
+#   run_scenario(c(scenario, read_baseline_v1_8("data/baselines/cbo_2026_02")))
+.default_baseline <- read_baseline_v1_8("data")
+.baseline_exog  <- .default_baseline$baseline_exog
+.baseline_resid <- .default_baseline$baseline_resid
+.hist_data      <- .default_baseline$hist_data
+
+# Resolve a scenario's `baseline` declaration. Without one, the scenario runs
+# on the default baseline or on the frames it passes. With one, the scenario
+# runs on the declared frozen baseline; if it also passes frames, their years
+# must equal the declared baseline's years, so that a path dated for one
+# baseline is never applied to the years of another.
+resolve_scenario_baseline <- function(scenario) {
+  declared <- scenario[["baseline", exact = TRUE]]
+  if (is.null(declared)) return(scenario)
+  if (!is.character(declared) || length(declared) != 1L || is.na(declared) || !nzchar(declared)) {
+    stop(sprintf("Scenario '%s': baseline must be the name of one folder under data/baselines/",
+                 scenario$id))
+  }
+  dir <- file.path("data/baselines", declared)
+  if (!dir.exists(dir)) {
+    stop(sprintf("Scenario '%s' declares baseline '%s', but %s does not exist",
+                 scenario$id, declared, dir))
+  }
+  own <- read_baseline_v1_8(dir)
+  own_years <- as.integer(own$baseline_exog$year)
+  if (is.null(scenario$baseline_exog)) {
+    if (!is.null(scenario$baseline_resid) || !is.null(scenario$hist_data)) {
+      stop(sprintf(
+        "Scenario '%s' declares baseline '%s' and passes baseline_resid or hist_data without baseline_exog",
+        scenario$id, declared))
+    }
+    scenario[c("baseline_exog", "baseline_resid", "hist_data")] <- own
+    return(scenario)
+  }
+  n <- if (is.null(scenario$n_periods)) nrow(scenario$baseline_exog) else scenario$n_periods
+  run_years <- as.integer(scenario$baseline_exog$year[seq_len(min(n, nrow(scenario$baseline_exog)))])
+  if (n > length(own_years) || !identical(run_years, own_years[seq_along(run_years)])) {
+    stop(sprintf(
+      "Scenario '%s' is dated for baseline '%s' (FY%d-FY%d) but is being run on a baseline covering FY%d-FY%d",
+      scenario$id, declared, min(own_years), max(own_years), min(run_years), max(run_years)))
+  }
+  scenario
+}
 
 #' Run one BLSMM scenario
 #' @param scenario a list with fields:
 #'   id (string), label (string), color (hex), and optionally:
+#'   baseline (name of a frozen baseline folder under data/baselines/ whose
+#'     years the scenario's paths are dated for; the scenario runs on that
+#'     baseline, and stops if it is given frames covering other years)
 #'   user_deltas (named list, subset of create_user_deltas() fields)
 #'   exog_override (named list, subset of baseline_exog columns)
 #'   resid_override (named list, subset of baseline_resid columns)
@@ -27,6 +71,7 @@ source("app/R/blsmm_helpers.R")
 #'     history belong to the same vintage as the baseline)
 #'   n_periods (optional; defaults to the number of baseline_exog rows)
 run_scenario <- function(scenario) {
+  scenario <- resolve_scenario_baseline(scenario)
   if (!is.null(scenario$baseline_exog)) {
     missing <- c("baseline_resid", "hist_data")[
       c(is.null(scenario$baseline_resid), is.null(scenario$hist_data))]
@@ -50,6 +95,24 @@ run_scenario <- function(scenario) {
   }
   exog <- exog[seq_len(n), , drop = FALSE]
   resid <- resid[seq_len(n), , drop = FALSE]
+
+  # Residuals and history must belong to the years of the exogenous paths:
+  # residual rows dated year by year with them, and history ending in the
+  # year before the first run year, the year the simulation initializes from.
+  run_years <- as.integer(exog$year)
+  if (is.null(resid$year) || !identical(as.integer(resid$year), run_years)) {
+    resid_span <- if (is.null(resid$year)) "no year column" else
+      sprintf("FY%d-FY%d", min(resid$year), max(resid$year))
+    stop(sprintf(
+      "Scenario '%s' runs FY%d-FY%d but its residuals cover %s",
+      scenario$id, min(run_years), max(run_years), resid_span))
+  }
+  if (is.null(hist$year) || max(hist$year) != run_years[1] - 1L) {
+    stop(sprintf(
+      "Scenario '%s' runs from FY%d but its history ends in FY%s, not FY%d",
+      scenario$id, run_years[1], if (is.null(hist$year)) "(no year column)" else max(hist$year),
+      run_years[1] - 1L))
+  }
 
   # Build user_deltas
   ud <- create_user_deltas(n_periods = n)

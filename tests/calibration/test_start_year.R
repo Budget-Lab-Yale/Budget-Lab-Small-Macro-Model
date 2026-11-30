@@ -2,9 +2,9 @@ library(testthat)
 
 source("model/v1_8/simulation.R")
 
-baseline_exog <- read.csv("data/blsmm_v1_8_forecast_exog.csv", check.names = FALSE)
-baseline_resid <- read.csv("data/blsmm_v1_8_forecast_resid.csv", check.names = FALSE)
-hist_data <- read.csv("data/blsmm_v1_8_historical.csv", check.names = FALSE)
+baseline_exog <- read.csv("data/baselines/cbo_2026_02/blsmm_v1_8_forecast_exog.csv", check.names = FALSE)
+baseline_resid <- read.csv("data/baselines/cbo_2026_02/blsmm_v1_8_forecast_resid.csv", check.names = FALSE)
+hist_data <- read.csv("data/baselines/cbo_2026_02/blsmm_v1_8_historical.csv", check.names = FALSE)
 
 test_that("history anchors at the year before the first baseline year", {
   full <- simulate_blsmm_v1_8(
