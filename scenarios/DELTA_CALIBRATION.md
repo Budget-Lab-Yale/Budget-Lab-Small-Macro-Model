@@ -80,7 +80,9 @@ user_delta_lf = c(-0.519291223,
 |----|------|------|------|------|------|------|------|------|------|------|
 | LFPR (%) | 62.09 | 61.71 | 61.33 | 60.95 | 60.57 | 60.26 | 59.97 | 59.71 | 59.46 | 59.24 |
 
-This path is used in `ai_s2_prod_lf.R`, `ai_s3a_prod_lf_ui.R`, and `ai_s3b_prod_lf_ssmc.R`.
+This path and the vectors above are used in `ai_s3a_prod_lf_ui.R` and `ai_s3b_prod_lf_ssmc.R`, which hold FY2026-FY2035 values and declare the February 2026 CBO baseline (`baseline = "cbo_2026_02"`), on which `run_scenario()` runs them.
+
+`ai_s2_prod_lf.R`, the app's AI preset, is dated FY2027-FY2036 for the default 2026 Q4 SPF baseline. FY2026 is history there, at CBO's FY2026 potential labor force (LFPR 62.41%), so its ramp reaches 60.57% in FY2030 over FY2027-FY2030 with an equal log step relative to CBO's labor-force path; from FY2030 on its labor-force levels equal the path above. Its productivity deltas apply the same 2.181% target to the default baseline's `glqstar` rounded to two decimals, the rounding that reproduces the vector above on the February baseline. Its FY2036 labor-force delta holds the FY2035 value as a placeholder.
 
 ---
 
@@ -113,7 +115,7 @@ user_delta_rgfop = c(0.115879477, 0.225495918, 0.325900512, 0.416761993, 0.50093
 
 ## Severity Variants (Slow / Rapid)
 
-The AI post's appendix (Figures A1-A6) repeats S1-S3b for Karger's Slow and Rapid adoption scenarios, all anchored to the **Karger Economists response**. Each variant has four input files, `ai_{slow,rapid}_{s1_productivity,s2_prod_lf,s3a_prod_lf_ui,s3b_prod_lf_ssmc}.R`, and reproduces the published appendix series at tag `v1.8.1`.
+The AI post's appendix (Figures A1-A6) repeats S1-S3b for Karger's Slow and Rapid adoption scenarios, all anchored to the **Karger Economists response**. Each variant has four input files, `ai_{slow,rapid}_{s1_productivity,s2_prod_lf,s3a_prod_lf_ui,s3b_prod_lf_ssmc}.R`,, declares the February 2026 CBO baseline, and reproduces the published appendix series at commit `54635ca` on that baseline (see `README.md`).
 
 **Productivity.** The same -0.319 pp NFB-to-GDP/employed wedge is applied:
 

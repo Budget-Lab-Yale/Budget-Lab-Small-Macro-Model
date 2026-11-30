@@ -28,9 +28,11 @@ source("model/v1_8/simulation.R")
 source("model/v1_8/parameters.R")
 source("model/v1_8/user_deltas.R")
 
-baseline_exog <- read.csv("data/blsmm_v1_8_forecast_exog.csv", check.names = FALSE)
-baseline_resid <- read.csv("data/blsmm_v1_8_forecast_resid.csv", check.names = FALSE)
-hist_data <- read.csv("data/blsmm_v1_8_historical.csv", check.names = FALSE)
+# These regressions were set on the February 2026 CBO baseline and read its
+# frozen files.
+baseline_exog <- read.csv("data/baselines/cbo_2026_02/blsmm_v1_8_forecast_exog.csv", check.names = FALSE)
+baseline_resid <- read.csv("data/baselines/cbo_2026_02/blsmm_v1_8_forecast_resid.csv", check.names = FALSE)
+hist_data <- read.csv("data/baselines/cbo_2026_02/blsmm_v1_8_historical.csv", check.names = FALSE)
 params <- create_parameters_v1_8()
 n <- 10
 

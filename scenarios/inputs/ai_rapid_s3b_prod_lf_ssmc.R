@@ -19,6 +19,8 @@ scenario <- list(
   id    = "ai_rapid_s3b_prod_lf_ssmc",
   label = "Rapid S3b: Prod+LF+SSMC",
   color = "#C51B7D",
+  # Paths are dated FY2026-FY2035 for the February 2026 CBO baseline.
+  baseline = "cbo_2026_02",
   user_deltas = list(
     user_delta_prod = c(1.281,
       1.159,

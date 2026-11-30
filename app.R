@@ -31,9 +31,21 @@ baseline_exog_v1_8 <<- read.csv('data/blsmm_v1_8_forecast_exog.csv', check.names
 baseline_resid_v1_8 <<- read.csv('data/blsmm_v1_8_forecast_resid.csv', check.names = FALSE)
 hist_data_v1_8 <<- read.csv('data/blsmm_v1_8_historical.csv', check.names = FALSE)
 
+# Fiscal years come from the default baseline: the first forecast year is the
+# first exogenous row and the history year is the year before it.
+FIRST_FORECAST_YEAR <<- baseline_exog_v1_8$year[1]
+if (!any(hist_data_v1_8$year == FIRST_FORECAST_YEAR - 1)) {
+  stop("data/blsmm_v1_8_historical.csv has no row for ", FIRST_FORECAST_YEAR - 1,
+       ", the year before the first forecast year")
+}
+
 # Source modular app components
 source('app/R/blsmm_theme.R')
 source('app/R/blsmm_helpers.R')
+if (nrow(baseline_exog_v1_8) != N_PERIODS) {
+  stop("data/blsmm_v1_8_forecast_exog.csv has ", nrow(baseline_exog_v1_8),
+       " forecast years; the app's input strips are built for N_PERIODS = ", N_PERIODS)
+}
 source('app/R/blsmm_ui.R')
 source('app/R/blsmm_server.R')
 

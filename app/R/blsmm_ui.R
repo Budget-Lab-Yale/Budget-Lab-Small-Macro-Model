@@ -505,73 +505,73 @@ ui <- fluidPage(
                 width = "400px",
                 tags$figure(`aria-labelledby` = "fig_plot_budget_balance_label",
                   tags$figcaption(id = "fig_plot_budget_balance_label", class = "sr-only",
-                    "Chart: Total budget deficit as percent of GDP, baseline versus scenario, FY2026–FY2035."),
+                    paste0("Chart: Total budget deficit as percent of GDP, baseline versus scenario, ", forecast_span_label(), ".")),
                   uiOutput("plot_budget_balance_sr"),
                   plotlyOutput("plot_budget_balance", height = "360px")
                 ),
                 tags$figure(`aria-labelledby` = "fig_plot_debt_label",
                   tags$figcaption(id = "fig_plot_debt_label", class = "sr-only",
-                    "Chart: Federal debt held by the public as percent of GDP, baseline versus scenario, FY2026–FY2035."),
+                    paste0("Chart: Federal debt held by the public as percent of GDP, baseline versus scenario, ", forecast_span_label(), ".")),
                   uiOutput("plot_debt_sr"),
                   plotlyOutput("plot_debt", height = "360px")
                 ),
                 tags$figure(`aria-labelledby` = "fig_plot_avg_interest_rate_label",
                   tags$figcaption(id = "fig_plot_avg_interest_rate_label", class = "sr-only",
-                    "Chart: Average interest rate on federal debt, baseline versus scenario, FY2026–FY2035."),
+                    paste0("Chart: Average interest rate on federal debt, baseline versus scenario, ", forecast_span_label(), ".")),
                   uiOutput("plot_avg_interest_rate_sr"),
                   plotlyOutput("plot_avg_interest_rate", height = "360px")
                 ),
                 tags$figure(`aria-labelledby` = "fig_plot_total_receipts_label",
                   tags$figcaption(id = "fig_plot_total_receipts_label", class = "sr-only",
-                    "Chart: Total federal receipts as percent of GDP, baseline versus scenario, FY2026–FY2035."),
+                    paste0("Chart: Total federal receipts as percent of GDP, baseline versus scenario, ", forecast_span_label(), ".")),
                   uiOutput("plot_total_receipts_sr"),
                   plotlyOutput("plot_total_receipts", height = "360px")
                 ),
                 tags$figure(`aria-labelledby` = "fig_plot_total_outlays_label",
                   tags$figcaption(id = "fig_plot_total_outlays_label", class = "sr-only",
-                    "Chart: Total federal outlays as percent of GDP, baseline versus scenario, FY2026–FY2035."),
+                    paste0("Chart: Total federal outlays as percent of GDP, baseline versus scenario, ", forecast_span_label(), ".")),
                   uiOutput("plot_total_outlays_sr"),
                   plotlyOutput("plot_total_outlays", height = "360px")
                 ),
                 tags$figure(`aria-labelledby` = "fig_plot_unemployment_label",
                   tags$figcaption(id = "fig_plot_unemployment_label", class = "sr-only",
-                    "Chart: Unemployment rate, baseline versus scenario, FY2026–FY2035."),
+                    paste0("Chart: Unemployment rate, baseline versus scenario, ", forecast_span_label(), ".")),
                   uiOutput("plot_unemployment_sr"),
                   plotlyOutput("plot_unemployment", height = "360px")
                 ),
                 tags$figure(`aria-labelledby` = "fig_plot_inflation_label",
                   tags$figcaption(id = "fig_plot_inflation_label", class = "sr-only",
-                    "Chart: Inflation rate (GDP deflator), baseline versus scenario, FY2026–FY2035."),
+                    paste0("Chart: Inflation rate (GDP deflator), baseline versus scenario, ", forecast_span_label(), ".")),
                   uiOutput("plot_inflation_sr"),
                   plotlyOutput("plot_inflation", height = "360px")
                 ),
                 tags$figure(`aria-labelledby` = "fig_plot_10yr_yield_label",
                   tags$figcaption(id = "fig_plot_10yr_yield_label", class = "sr-only",
-                    "Chart: 10-year Treasury yield (nominal and real), baseline versus scenario, FY2026–FY2035."),
+                    paste0("Chart: 10-year Treasury yield (nominal and real), baseline versus scenario, ", forecast_span_label(), ".")),
                   uiOutput("plot_10yr_yield_sr"),
                   plotlyOutput("plot_10yr_yield", height = "360px")
                 ),
                 tags$figure(`aria-labelledby` = "fig_plot_federal_funds_label",
                   tags$figcaption(id = "fig_plot_federal_funds_label", class = "sr-only",
-                    "Chart: Federal Funds rate and neutral rate (r-star), baseline versus scenario, FY2026–FY2035."),
+                    paste0("Chart: Federal Funds rate and neutral rate (r-star), baseline versus scenario, ", forecast_span_label(), ".")),
                   uiOutput("plot_federal_funds_sr"),
                   plotlyOutput("plot_federal_funds", height = "360px")
                 ),
                 tags$figure(`aria-labelledby` = "fig_plot_primary_outlays_label",
                   tags$figcaption(id = "fig_plot_primary_outlays_label", class = "sr-only",
-                    "Chart: Primary federal outlays (excluding net interest) as percent of GDP, baseline versus scenario, FY2026–FY2035."),
+                    paste0("Chart: Primary federal outlays (excluding net interest) as percent of GDP, baseline versus scenario, ", forecast_span_label(), ".")),
                   uiOutput("plot_primary_outlays_sr"),
                   plotlyOutput("plot_primary_outlays", height = "360px")
                 ),
                 tags$figure(`aria-labelledby` = "fig_plot_real_gdp_growth_label",
                   tags$figcaption(id = "fig_plot_real_gdp_growth_label", class = "sr-only",
-                    "Chart: Real GDP growth rate, baseline versus scenario, FY2026–FY2035."),
+                    paste0("Chart: Real GDP growth rate, baseline versus scenario, ", forecast_span_label(), ".")),
                   uiOutput("plot_real_gdp_growth_sr"),
                   plotlyOutput("plot_real_gdp_growth", height = "360px")
                 ),
                 tags$figure(`aria-labelledby` = "fig_plot_primary_balance_label",
                   tags$figcaption(id = "fig_plot_primary_balance_label", class = "sr-only",
-                    "Chart: Primary budget deficit as percent of GDP, baseline versus scenario, FY2026–FY2035."),
+                    paste0("Chart: Primary budget deficit as percent of GDP, baseline versus scenario, ", forecast_span_label(), ".")),
                   uiOutput("plot_primary_balance_sr"),
                   plotlyOutput("plot_primary_balance", height = "360px")
                 )
@@ -608,49 +608,49 @@ ui <- fluidPage(
                 width = "400px",
                 tags$figure(`aria-labelledby` = "fig_dev_plot_primary_balance_label",
                   tags$figcaption(id = "fig_dev_plot_primary_balance_label", class = "sr-only",
-                    "Chart: Primary budget deficit deviation from baseline (percentage points of GDP), FY2026–FY2035."),
+                    paste0("Chart: Primary budget deficit deviation from baseline (percentage points of GDP), ", forecast_span_label(), ".")),
                   uiOutput("dev_plot_primary_balance_sr"),
                   plotlyOutput("dev_plot_primary_balance", height = "360px")
                 ),
                 tags$figure(`aria-labelledby` = "fig_dev_plot_debt_label",
                   tags$figcaption(id = "fig_dev_plot_debt_label", class = "sr-only",
-                    "Chart: Debt-to-GDP deviation from baseline (percentage points of GDP), FY2026–FY2035."),
+                    paste0("Chart: Debt-to-GDP deviation from baseline (percentage points of GDP), ", forecast_span_label(), ".")),
                   uiOutput("dev_plot_debt_sr"),
                   plotlyOutput("dev_plot_debt", height = "360px")
                 ),
                 tags$figure(`aria-labelledby` = "fig_dev_plot_unemployment_label",
                   tags$figcaption(id = "fig_dev_plot_unemployment_label", class = "sr-only",
-                    "Chart: Unemployment rate deviation from baseline (percentage points), FY2026–FY2035."),
+                    paste0("Chart: Unemployment rate deviation from baseline (percentage points), ", forecast_span_label(), ".")),
                   uiOutput("dev_plot_unemployment_sr"),
                   plotlyOutput("dev_plot_unemployment", height = "360px")
                 ),
                 tags$figure(`aria-labelledby` = "fig_dev_plot_inflation_label",
                   tags$figcaption(id = "fig_dev_plot_inflation_label", class = "sr-only",
-                    "Chart: Inflation rate deviation from baseline (percentage points), FY2026–FY2035."),
+                    paste0("Chart: Inflation rate deviation from baseline (percentage points), ", forecast_span_label(), ".")),
                   uiOutput("dev_plot_inflation_sr"),
                   plotlyOutput("dev_plot_inflation", height = "360px")
                 ),
                 tags$figure(`aria-labelledby` = "fig_dev_plot_10yr_yield_label",
                   tags$figcaption(id = "fig_dev_plot_10yr_yield_label", class = "sr-only",
-                    "Chart: 10-year Treasury yield deviation from baseline (percentage points), FY2026–FY2035."),
+                    paste0("Chart: 10-year Treasury yield deviation from baseline (percentage points), ", forecast_span_label(), ".")),
                   uiOutput("dev_plot_10yr_yield_sr"),
                   plotlyOutput("dev_plot_10yr_yield", height = "360px")
                 ),
                 tags$figure(`aria-labelledby` = "fig_dev_plot_federal_funds_label",
                   tags$figcaption(id = "fig_dev_plot_federal_funds_label", class = "sr-only",
-                    "Chart: Federal Funds rate deviation from baseline (percentage points), FY2026–FY2035."),
+                    paste0("Chart: Federal Funds rate deviation from baseline (percentage points), ", forecast_span_label(), ".")),
                   uiOutput("dev_plot_federal_funds_sr"),
                   plotlyOutput("dev_plot_federal_funds", height = "360px")
                 ),
                 tags$figure(`aria-labelledby` = "fig_dev_plot_real_gdp_growth_label",
                   tags$figcaption(id = "fig_dev_plot_real_gdp_growth_label", class = "sr-only",
-                    "Chart: Real GDP growth deviation from baseline (percentage points), FY2026–FY2035."),
+                    paste0("Chart: Real GDP growth deviation from baseline (percentage points), ", forecast_span_label(), ".")),
                   uiOutput("dev_plot_real_gdp_growth_sr"),
                   plotlyOutput("dev_plot_real_gdp_growth", height = "360px")
                 ),
                 tags$figure(`aria-labelledby` = "fig_dev_plot_output_gap_label",
                   tags$figcaption(id = "fig_dev_plot_output_gap_label", class = "sr-only",
-                    "Chart: Budget deficit deviation from baseline (percentage points of GDP), FY2026–FY2035."),
+                    paste0("Chart: Budget deficit deviation from baseline (percentage points of GDP), ", forecast_span_label(), ".")),
                   uiOutput("dev_plot_output_gap_sr"),
                   plotlyOutput("dev_plot_output_gap", height = "360px")
                 )
@@ -696,7 +696,7 @@ ui <- fluidPage(
           div(class = "bg-info-light", style = "font-size: 1.05em; padding: 24px; border-radius: 8px; margin-bottom: 24px;",
               p(
                 strong("The Budget Lab Small Macro Model (BLSMM)"),
-                " is an interactive tool for exploring how fiscal and monetary policies affect the U.S. economy over a 10-year horizon (FY2026–FY2035). The model simulates interactions between government spending, taxation, Federal Reserve policy, potential growth, interest rates, and national debt.",
+                paste0(" is an interactive tool for exploring how fiscal and monetary policies affect the U.S. economy over a 10-year horizon (", forecast_span_label(), "). The model simulates interactions between government spending, taxation, Federal Reserve policy, potential growth, interest rates, and national debt."),
                 style = "margin-bottom: 16px;"),
 
               p(strong("Who should use it:"), style = "margin-bottom: 8px;"),
@@ -779,7 +779,7 @@ ui <- fluidPage(
               tags$li(strong("Frequency:"), " Annual (fiscal years, October 1 – September 30)"),
               tags$li(strong("Version:"), " 1.0"),
               tags$li(strong("Structure:"), " 9 simultaneous equations + pre-simulation block + fiscal block"),
-              tags$li(strong("Parameters:"), " 39 calibrated parameters")
+              tags$li(strong("Parameters:"), " 37 calibrated parameters")
             ),
 
             h5("Model components"),
@@ -791,14 +791,14 @@ ui <- fluidPage(
             ),
 
             h5("Simple vs. year-by-year inputs"),
-            p("Each assumption in the drawer defaults to a simple shape + magnitude UI (permanent / one-time / linear ramp / three-year temporary). If you need the full 10-year path, expand the ", strong("Edit year-by-year"), " disclosure under any input to edit individual FY2026–FY2035 cells directly."),
+            p("Each assumption in the drawer defaults to a simple shape + magnitude UI (permanent / one-time / linear ramp / three-year temporary). If you need the full 10-year path, expand the ", strong("Edit year-by-year"), " disclosure under any input to edit individual ", forecast_span_label(), " cells directly."),
 
             h5("Key features"),
             tags$ul(
               tags$li("Endogenous neutral rate that responds to growth and debt"),
               tags$li("Automatic fiscal feedback (spending adjusts to growth)"),
               tags$li("Rich dynamics through distributed lags"),
-              tags$li("Year-by-year control over all inputs (FY2026–FY2035)"),
+              tags$li(paste0("Year-by-year control over all inputs (", forecast_span_label(), ")")),
               tags$li("Real-time convergence diagnostics in the sidebar")
             )
           ),

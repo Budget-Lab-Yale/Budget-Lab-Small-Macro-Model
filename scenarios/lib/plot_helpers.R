@@ -5,26 +5,37 @@ library(dplyr)  # for bind_rows
 # Extract one variable from a named list of results into long format.
 # `results` is a named list like list(Baseline = baseline_df, "S1: Prod" = s1_df).
 # Either specify `var` (column name) or `transform` (fn on a result df returning
-# a length-10 numeric vector).
-# For transforms that use lag() (like growth rates), the first year (FY2025) will
-# be NA and is automatically dropped, so data starts from FY2026.
-gather_var <- function(results, var = NULL, transform = NULL) {
-  years <- 2025:2035
-  # Load historical data (use read.csv for compatibility)
-  stopifnot(file.exists("data/blsmm_v1_8_historical.csv"))
-  hist_data <- read.csv("data/blsmm_v1_8_historical.csv",
-                        stringsAsFactors = FALSE, check.names = FALSE)
-  # FY2025 real GDP anchor ($B, 2017 dollars).
-  # Used to compute FY2026 real GDP growth for plotting.
-  # Source: data/blsmm_v1_8_historical.csv
-  # Update by re-running cache_baseline.R after any
-  # historical data revision.
-  fy2025_gdp <- hist_data$GDP[hist_data[[1]] == 2025]
-  if (length(fy2025_gdp) == 0 || is.na(fy2025_gdp)) {
-    stop("FY2025 real GDP not found in blsmm_v1_8_historical.csv")
+# one value per row of the history year plus the forecast years).
+# The history year is the year before the results' first forecast year and is
+# read from `hist_file`, the history of the baseline the results were run on:
+# data/blsmm_v1_8_historical.csv for the default baseline, or
+# data/baselines/<folder>/blsmm_v1_8_historical.csv for a scenario that
+# declares a frozen baseline. A history file that does not end in the year
+# before the first result year belongs to another baseline and stops.
+# For transforms that use lag() (like growth rates), the history year is NA and
+# is dropped, so those series start in the first forecast year.
+gather_var <- function(results, var = NULL, transform = NULL,
+                       hist_file = "data/blsmm_v1_8_historical.csv") {
+  forecast_years <- results[[1]]$year
+  for (nm in names(results)) {
+    if (!identical(results[[nm]]$year, forecast_years)) {
+      stop("Results '", nm, "' cover different years from '", names(results)[1], "'")
+    }
   }
-  hist <- tail(hist_data, 1)
-  hist$GDP <- fy2025_gdp
+  anchor_year <- forecast_years[1] - 1
+  years <- c(anchor_year, forecast_years)
+  if (!file.exists(hist_file)) stop("Missing history file: ", hist_file)
+  hist_data <- read.csv(hist_file, stringsAsFactors = FALSE, check.names = FALSE)
+  if (max(hist_data$year) != anchor_year) {
+    stop("History file ", hist_file, " ends in FY", max(hist_data$year),
+         ", but the results start in FY", forecast_years[1],
+         "; pass the history of the baseline the results were run on")
+  }
+  # History-year real GDP ($B, 2017 dollars) anchors first-year growth.
+  hist <- hist_data[hist_data$year == anchor_year, , drop = FALSE]
+  if (nrow(hist) != 1 || is.na(hist$GDP)) {
+    stop("FY", anchor_year, " real GDP not found in ", hist_file)
+  }
   hist$D_pct_GDP <- hist$D / hist[["GDP$"]] * 100
   rows <- lapply(names(results), function(nm) {
     r <- bind_rows(hist,results[[nm]])

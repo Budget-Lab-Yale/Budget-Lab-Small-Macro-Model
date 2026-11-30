@@ -14,14 +14,14 @@ source("scenarios/make_all_figures.R")
 This command:
 1. Runs every scenario in `inputs/` (results for all of them are tracked)
 2. Saves results to `results/` (RDS and CSV)
-3. Generates 7 figures (300 DPI) under `figures/`
+3. Generates 7 figures (300 DPI) under `figures/`, or stops before plotting if a figure would combine scenarios run on different baselines (see Current Results)
 
 ## Scenarios
 
 ### AI Scenarios (Cumulative)
 Calibrated to the Moderate Adoption scenario in Karger et al. (2026), NBER Working Paper 35046
 
-1. **Baseline** - No shocks, CBO Feb 2026 baseline
+1. **Baseline** - No shocks, the default baseline (2026 Q4 SPF, FY2027-FY2036)
 2. **S1: Productivity** - AI raises potential labor-force productivity growth by 0.46 to 0.79 percentage points per year
 3. **S2: Prod+LF** - S1 + labor force decline (LFPR about 60.6% in FY2030, 59.2% by FY2035)
 4. **S3a: Prod+LF+UI** - S2 + unemployment insurance outlays
@@ -37,6 +37,12 @@ The AI post's appendix repeats S1-S3b for the Slow and Rapid adoption variants: 
 ## Current Results
 
 Current scenario values are in `results/*.csv`, one row per fiscal year. They are regenerated whenever the model changes, so this README does not repeat them.
+
+`baseline`, `ai_s2_prod_lf`, `alt_persistent_inflation`, and `alt_military_conflict` are runs on the default baseline (FY2027-FY2036). The other twelve input files hold FY2026-FY2035 paths and declare `baseline = "cbo_2026_02"`, so `run_scenario()` runs them on the frozen February 2026 CBO baseline in `data/baselines/cbo_2026_02/`, and their tracked results are runs on that baseline. `make_all_figures.R` reruns every scenario on its own baseline. The figure scripts and the dashboard generator stop before plotting when the scenarios they combine were not run on the same baseline, as is now the case for both article figure sets, whose published versions were built on the February 2026 CBO baseline and are reproduced at tag `v1.8.0`.
+
+### Baseline declarations
+
+A scenario file whose vectors are dated for a frozen baseline names that baseline's folder under `data/baselines/` in its `baseline` field. `run_scenario()` then loads that baseline for the scenario. If the scenario is also given baseline frames (`baseline_exog`, `baseline_resid`, `hist_data`) whose years differ from the declared baseline's years, it stops with a message naming both year ranges, so a path dated for one baseline is never applied to the years of another. A scenario without a `baseline` field runs on the default baseline in `data/`, or on the frames it is given.
 
 ## Reproducing Published Results
 
@@ -101,7 +107,7 @@ scenarios/
 ## Technical Details
 
 ### Labor Force Calibration
-- LFPR declines from about 62.5% (FY2025) to about 60.6% in FY2030 and 59.2% by FY2035
+- S2 (`ai_s2_prod_lf.R`): LFPR declines from 62.4% (FY2026 history) to about 60.6% in FY2030 and 59.2% by FY2035; the other AI files still start from 62.5% in FY2025 on the February 2026 baseline
 - Consistent with Karger et al. (2026) Moderate Economists medians (60.7% in 2030, 57.0% in 2050)
 - The appendix variants (`ai_slow_*`, `ai_rapid_*`) use their own LFPR paths; see `DELTA_CALIBRATION.md`
 - Computed via `convert_lfpr_to_growth()` from `app/R/blsmm_helpers.R`
@@ -135,7 +141,7 @@ source("tests/v1_8/test_lfpr_conversion.R")
 
 Key checks:
 - LFPR reaches the target path by FY2030
-- Baseline matches CBO values
+- The baseline run (`scenarios/results/baseline.csv`) equals `data/blsmm_v1_8_baseline_solution.csv`, the 2026 Q4 SPF default baseline
 - Scenario ordering for debt is internally consistent
 - Outlays are scaled from decimals to percentage points
 

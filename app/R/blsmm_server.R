@@ -29,13 +29,15 @@ server <- function(input, output, session) {
   # Single source of truth for preset values. Loaded from scenarios/inputs/
   # once at server init — same files used by scenarios/make_all_figures.R.
   # To change preset values, edit the scenario files there, not this server.
+  # A preset file that declares a baseline other than the default stops.
+  default_baseline_id <- read_default_baseline_id()
   preset_table_deltas <- list(
     rapid_ai          = scenario_to_table_deltas(
-                          load_scenario_file("scenarios/inputs/ai_s2_prod_lf.R")),
+                          load_scenario_file("scenarios/inputs/ai_s2_prod_lf.R", default_baseline_id)),
     persistent_infl   = scenario_to_table_deltas(
-                          load_scenario_file("scenarios/inputs/alt_persistent_inflation.R")),
+                          load_scenario_file("scenarios/inputs/alt_persistent_inflation.R", default_baseline_id)),
     military_conflict = scenario_to_table_deltas(
-                          load_scenario_file("scenarios/inputs/alt_military_conflict.R"))
+                          load_scenario_file("scenarios/inputs/alt_military_conflict.R", default_baseline_id))
   )
   observe({
     ap <- active_preset()
@@ -359,7 +361,7 @@ server <- function(input, output, session) {
   # REACTIVE DATA - BASELINE VALUES
   # ============================================================================
 
-  # Get baseline exogenous data for fixed horizon starting from 2026
+  # Baseline exogenous data for the default horizon (FIRST_FORECAST_YEAR on)
   # Data already loaded as baseline_exog_v1_8 global variable
   baseline_exog_static <- baseline_exog_v1_8
   baseline_exog_data <- reactiveVal(baseline_exog_static)
@@ -473,7 +475,7 @@ server <- function(input, output, session) {
           tbl[TABLE_ROW_DELTA, TABLE_FIRST_DATA_COL + yr - 1]
         ))
         updateTextInput(session,
-                        paste0("delta_", id, "_fy", 2025 + yr),
+                        paste0("delta_", id, "_fy", FIRST_FORECAST_YEAR - 1 + yr),
                         value = format_signed_delta(val))
       }
     }
@@ -488,7 +490,7 @@ server <- function(input, output, session) {
         id <- table_id
         yyr <- yr
         col <- TABLE_FIRST_DATA_COL + yyr - 1
-        suffix <- paste0(id, "_fy", 2025 + yyr)
+        suffix <- paste0(id, "_fy", FIRST_FORECAST_YEAR - 1 + yyr)
         output[[paste0("baseline_", suffix)]] <- renderText({
           tbl <- table_state[[id]]
           if (is.null(tbl)) return("")
@@ -512,7 +514,7 @@ server <- function(input, output, session) {
         id <- table_id
         yyr <- yr
         col <- TABLE_FIRST_DATA_COL + yyr - 1
-        input_id <- paste0("delta_", id, "_fy", 2025 + yyr)
+        input_id <- paste0("delta_", id, "_fy", FIRST_FORECAST_YEAR - 1 + yyr)
 
         observeEvent(input[[input_id]], {
           raw <- input[[input_id]]
@@ -591,6 +593,10 @@ server <- function(input, output, session) {
     # Load cached baseline (used in deployment and local runs)
     cached_baseline <- readRDS(cache_file)
     baseline_v1_8 <- cached_baseline$data
+    # The cache must be a run of the current default baseline files: every
+    # exogenous column, the residuals, and the history.
+    check_baseline_cache(cached_baseline, baseline_exog_v1_8, baseline_resid_v1_8,
+                         hist_data_v1_8, cache_file)
     cat("Loaded cached baseline from", cache_file,
         "(computed", format(cached_baseline$timestamp, "%Y-%m-%d %H:%M"), ")\n")
   } else {
@@ -613,10 +619,13 @@ server <- function(input, output, session) {
     tryCatch({
       cached_baseline <- list(
         data = baseline_v1_8,
+        inputs = list(baseline_exog = baseline_exog_v1_8,
+                      baseline_resid = baseline_resid_v1_8,
+                      hist_data = hist_data_v1_8),
         timestamp = Sys.time(),
         n_periods = N_PERIODS,
         computation_time = computation_time,
-        cache_version = "1.0"
+        cache_version = "2.0"
       )
       saveRDS(cached_baseline, cache_file)
       cat("Baseline cached to", cache_file, "\n")
@@ -658,20 +667,18 @@ server <- function(input, output, session) {
     )
   }
 
-  # Helper to add FY2025 historical data to results for plotting
+  # Helper to add the history year (the year before FIRST_FORECAST_YEAR) to
+  # results for plotting. Variables named fy2025 hold the history year.
   add_fy2025_to_results <- function(results) {
-    # Load historical data to get both FY2024 and FY2025
+    history_year <- FIRST_FORECAST_YEAR - 1
     historical <- read.csv(file.path("data", "blsmm_v1_8_historical.csv"), check.names = FALSE)
-    fy2024 <- historical[historical$year == 2024, ]
-    fy2025 <- historical[historical$year == 2025, ]
+    fy2025 <- historical[historical$year == history_year, ]
+    # Receipts, outlays, and real GDP growth for the history year come from the
+    # fiscal-year actuals (history_year_display() in blsmm_helpers.R).
+    history_display <- history_year_display(fy2025, history_year)
 
-    # Calculate actual GDP from potential GDP and output gap for both years
-    if (nrow(fy2024) > 0) {
-      fy2024$GDP <- fy2024$GDPstar * (1 + fy2024$xgap / 100)
-    }
-    if (nrow(fy2025) > 0) {
-      fy2025$GDP <- fy2025$GDPstar * (1 + fy2025$xgap / 100)
-    }
+    # Calculate actual GDP from potential GDP and output gap
+    fy2025$GDP <- fy2025$GDPstar * (1 + fy2025$xgap / 100)
 
     # Get columns from baseline to ensure compatibility
     baseline_cols <- names(results$baseline)
@@ -681,8 +688,8 @@ server <- function(input, output, session) {
     rownames(fy2025_data) <- NULL
 
     # Set FY2025 values for existing columns
-    if ("fy_label" %in% baseline_cols) fy2025_data$fy_label <- "FY25"
-    if ("year" %in% baseline_cols) fy2025_data$year <- 2025
+    if ("fy_label" %in% baseline_cols) fy2025_data$fy_label <- paste0("FY", history_year)
+    if ("year" %in% baseline_cols) fy2025_data$year <- history_year
     if ("U" %in% baseline_cols) fy2025_data$U <- fy2025$U
     if ("PI" %in% baseline_cols) fy2025_data$PI <- fy2025$PI
     if ("PIE" %in% baseline_cols) fy2025_data$PIE <- fy2025$PIE
@@ -706,30 +713,17 @@ server <- function(input, output, session) {
     if ("GDP$star2" %in% baseline_cols) fy2025_data[["GDP$star2"]] <- fy2025[["GDP$star2"]]
 
     # ========================================================================
-    # FISCAL METRICS AS % OF POTENTIAL GDP FOR FY2025
+    # FISCAL METRICS AS % OF POTENTIAL GDP FOR THE HISTORY YEAR
     # ========================================================================
-    # NOTE: Historical data includes some fiscal variables but not all.
-    # - rbudp_star: Available in historical CSV, use directly
-    # - rgfr_star, rgfop_star: NOT in historical CSV, must approximate
-    #
-    # Approximation approach for receipts/outlays:
-    # - Use rgfr_star = 17.3% (actual CBO published value for FY2025)
-    # - Calculate rgfop_star from budget identity: Primary Outlays = Receipts - BUDP
-    # - These approximations ensure smooth chart transitions at FY2025/FY2026 boundary
-    
+    # The history file has rbudp_star but not receipts or primary outlays.
+    # history_year_display() computes both as ratios to nominal potential GDP
+    # from the fiscal-year actuals, the concept of the forecast rgfr_star and
+    # rgfop_star, so the plots apply one formula to every year.
     if ("rgfr_star" %in% baseline_cols) {
-      # Federal receipts as % of GDP for FY2025
-      # Source: CBO Monthly Budget Review for FY2025 (Nov 2025)
-      # https://www.cbo.gov/publication/61307
-      # FY2025 receipts = 17.3% of GDP (final reconciled value)
-      fy2025_data$rgfr_star <- 17.3
+      fy2025_data$rgfr_star <- history_display$receipts_outlays$rgfr_star
     }
     if ("rgfop_star" %in% baseline_cols) {
-      # Primary outlays as % of potential GDP
-      # Derived from: Primary Outlays = Receipts - Primary Balance
-      receipts_nominal <- 17.3 * fy2025$GDPstar / 100
-      prim_outlays_nominal <- receipts_nominal - fy2025$BUDP
-      fy2025_data$rgfop_star <- (prim_outlays_nominal / fy2025$GDPstar) * 100
+      fy2025_data$rgfop_star <- history_display$receipts_outlays$rgfop_star
     }
     if ("rbudp_star" %in% baseline_cols) {
       # Primary balance as % of potential GDP
@@ -741,28 +735,24 @@ server <- function(input, output, session) {
         fy2025_data$rbudp_star <- (fy2025$BUDP / fy2025$GDPstar) * 100
       }
     }
-    # Calculate FY2025 real GDP growth using FY2024 data
-    # Use actual GDP, not potential GDP (GDPstar)
-    if ("real_gdp_growth" %in% baseline_cols && nrow(fy2024) > 0) {
-      fy2025_growth <- (fy2025$GDP - fy2024$GDP) / fy2024$GDP * 100
-      fy2025_data$real_gdp_growth <- fy2025_growth
-    } else if ("real_gdp_growth" %in% baseline_cols) {
-      fy2025_data$real_gdp_growth <- NA
+    # History-year real GDP growth, with both years from one data vintage
+    if ("real_gdp_growth" %in% baseline_cols) {
+      fy2025_data$real_gdp_growth <- history_display$growth$real_gdp_growth
     }
 
-    # Add FY2025 to baseline
+    # Add the history year to baseline
     results$baseline_with_history <- rbind(fy2025_data, results$baseline)
     results$baseline_with_history$fy_label <- create_fy_labels_with_history()[1:nrow(results$baseline_with_history)]
 
-    # Add FY2025 to scenario (same as baseline for historical year)
+    # Add the history year to scenario (same as baseline)
     results$scenario_with_history <- rbind(fy2025_data, results$scenario)
     results$scenario_with_history$fy_label <- create_fy_labels_with_history()[1:nrow(results$scenario_with_history)]
 
-    # Recalculate real GDP growth for combined data (FY2026 onward)
+    # Recalculate real GDP growth for combined data (forecast years)
     if ("GDP" %in% names(results$baseline_with_history)) {
       gdp_baseline <- results$baseline_with_history$GDP
       gdp_scenario <- results$scenario_with_history$GDP
-      # Keep FY2025 growth as calculated above, recalculate FY2026+
+      # Keep history-year growth as calculated above, recalculate the forecast years
       baseline_growth <- c(fy2025_data$real_gdp_growth, diff(gdp_baseline) / head(gdp_baseline, -1) * 100)
       scenario_growth <- c(fy2025_data$real_gdp_growth, diff(gdp_scenario) / head(gdp_scenario, -1) * 100)
       results$baseline_with_history$real_gdp_growth <- baseline_growth
@@ -782,12 +772,12 @@ server <- function(input, output, session) {
     baseline_old_format
   })
 
-  # Reactive to provide plotting data with FY2025 included
+  # Reactive to provide plotting data with the history year included
   simulation_results_for_plots <- reactive({
     results <- simulation_results()
     if (is.null(results)) return(NULL)
 
-    # Add FY2025 historical data to the results
+    # Add the history year to the results
     results_with_history <- add_fy2025_to_results(results)
 
     # Return structure with both versions of the data
@@ -1542,7 +1532,7 @@ server <- function(input, output, session) {
         "  Receipts delta max: ", sprintf("%+.2f", safe_max(fiscal_receipts)), " pp\n",
         "  Outlays delta max: ", sprintf("%+.2f", safe_max(fiscal_outlays)), " pp\n\n",
         "Output Gap Multipliers:\n",
-        "  Impact (FY2026): ", sprintf("%.2f", first_period_multiplier), "\n",
+        "  Impact (", data$deviations$fy_label[1], "): ", sprintf("%.2f", first_period_multiplier), "\n",
         "  Peak (", data$deviations$fy_label[peak_period], "): ", sprintf("%.2f", peak_multiplier), "\n\n",
         "Debt Impact:\n",
         "  Final Period Debt Change: ", sprintf("%+.2f", final_debt_change), " pp of GDP\n",

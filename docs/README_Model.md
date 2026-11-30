@@ -35,7 +35,7 @@ BLSMM is a medium-scale structural macroeconomic model designed for fiscal polic
 
 - **9 simultaneous equations** solved jointly each period
 - **40 parameters** (37 calibrated, 3 computed)
-- **Annual frequency** simulations (FY2026-FY2035 baseline)
+- **Annual frequency** simulations (FY2027-FY2036 default baseline)
 - **Modular file structure** for easy extension and modification
 - **Fast convergence** - Typically 1-2 solver iterations
 
@@ -433,7 +433,7 @@ model/v1_8/
 ├── simulation.R       # Main simulation engine (simulate_blsmm_v1_8)
 ├── solver.R           # Equation solver (solve_period_v1_8)
 ├── equations.R        # 9 core equations
-├── parameters.R       # All 39 parameters with documentation
+├── parameters.R       # All 40 parameters (37 calibrated, 3 computed) with documentation
 ├── debt_proxy.R       # Fiscal block and debt dynamics
 ├── forcing.R          # Experimental endogenous-variable forcing module
 ├── neutral_rate.R     # Endogenous r* calculations
@@ -460,7 +460,7 @@ model/v1_8/
 
 **parameters.R**
 - `create_default_parameters()` function
-- All 39 parameters with documentation
+- All 40 parameters (37 calibrated, 3 computed) with documentation
 - Easy to modify for sensitivity analysis
 
 **debt_proxy.R**
@@ -518,7 +518,7 @@ results <- run_baseline_v1_8(n_periods = 10)
 
 **create_default_parameters()**
 ```r
-# Get all 39 parameters
+# Get all 40 parameters (37 calibrated, 3 computed)
 params <- create_default_parameters()
 ```
 
@@ -534,12 +534,15 @@ deltas <- create_user_deltas(n_periods = 10)
 
 ### Required Data Files
 
-Located in `data/` directory:
+Located in `data/` directory. The default baseline is the 2026 Q4 SPF
+calibration (FY2027-FY2036, history through FY2026). The February 2026 CBO
+baseline (FY2026-FY2035, history through FY2025) is frozen with the same file
+names in `data/baselines/cbo_2026_02/`.
 
 **blsmm_v1_8_baseline_solution.csv**
-- Official baseline projection
+- Zero-delta solve of the default baseline inputs
 - Used for validation
-- Contains all variables (FY2026-FY2035)
+- Contains all variables (FY2027-FY2036)
 
 **blsmm_v1_8_forecast_exog.csv**
 - Exogenous variable paths
@@ -553,15 +556,13 @@ Located in `data/` directory:
 
 **blsmm_v1_8_historical.csv**
 - Historical data for initial lags
-- FY2018-FY2025 data
+- FY2018-FY2026 data
 - Provides 8 lags for distributed lag structures
 
 ### Data Format
 
-All CSV files use fiscal year labels (FY2026, FY2027, etc.) and include:
-- `fy_label`: Fiscal year identifier
-- Variable columns: Numeric values
-- Comments: # prefix for metadata
+All CSV files have a numeric `year` column (fiscal year) and one numeric
+column per variable.
 
 ---
 
@@ -607,7 +608,7 @@ Uses Newton-Broyden method via `nleqslv` package:
 
 ### Initial Conditions
 
-Simulations start in FY2026 using FY2025 as initial conditions:
+Simulations start in the first year of `blsmm_v1_8_forecast_exog.csv` (FY2027 for the default baseline) and take initial conditions from the year before it in the history file:
 - All lags come from historical data
 - Distributed lag structures use 8 periods of history
 - Initial debt from historical data

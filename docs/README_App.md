@@ -14,7 +14,7 @@ The BLSMM Interactive Application is a web-based interface for running macroecon
 
 **Key Features:**
 - **9 input types** for comprehensive policy control
-- **Year-by-year tables** (FY2026-FY2035) for precise scenario design
+- **Year-by-year tables** (FY2027-FY2036) for precise scenario design
 - **12 dashboard charts** showing real-time macroeconomic impacts
 - **8 deviation charts** comparing scenarios to baseline
 - **Preset scenarios** for common policy analyses
@@ -51,14 +51,14 @@ The app will open in your default web browser.
 - **Reset to Defaults**: Clear all inputs to baseline (gray button)
 
 **2. Simulation Settings**
-- The simulation horizon is fixed at 10 years (FY2026-FY2035)
+- The simulation horizon is the 10 years of the default baseline (FY2027-FY2036)
 
 **3. Preset Scenarios** (3 buttons)
 - Quick-load common policy scenarios: AI Adoption, Persistent Inflation, Higher Defense Spending
 - One-click setup for standard analyses
 
 **4. Input Tables** (9 collapsible panels)
-- Year-by-year editable tables (FY2026-FY2035)
+- Year-by-year editable tables (FY2027-FY2036)
 - Each shows Baseline, User Delta, and resulting User Level
 - Edit yellow "User Delta" cells to create scenarios
 
@@ -102,7 +102,7 @@ The app will open in your default web browser.
 
 ## The 9 Input Types
 
-Each input type has its own year-by-year table with 10 columns (FY2026-FY2035).
+Each input type has its own year-by-year table with 10 columns (FY2027-FY2036).
 
 ### 1. Labor Force Growth (%)
 
@@ -378,7 +378,7 @@ All deviation charts show **Scenario minus Baseline** (percentage points or leve
 **Fiscal Multiplier Display:**
 
 Each deviation chart tab also shows calculated multipliers:
-- **Impact multiplier**: FY2026 effect per unit of fiscal shock
+- **Impact multiplier**: first-year (FY2027) effect per unit of fiscal shock
 - **Peak multiplier**: Maximum effect with timing
 - **Debt multiplier**: Long-run debt change per unit of fiscal shock
 
@@ -593,7 +593,7 @@ install.packages(c(
 ### Performance
 
 **Typical simulation:** 1-3 seconds
-**Horizon:** Fixed 10-year simulation (FY2026-FY2035)
+**Horizon:** Fixed 10-year simulation (FY2027-FY2036)
 **Memory usage:** < 50 MB
 **Browser compatibility:** Chrome, Firefox, Safari, Edge (modern versions)
 
@@ -606,7 +606,7 @@ install.packages(c(
 **File naming:** `BLSMM_simulation_YYYY-MM-DD.csv`
 
 **Contents:**
-- Fiscal year labels (FY2026-FY2035)
+- Fiscal year labels (FY2027-FY2036)
 - Baseline values (prefix: `baseline_`)
 - Scenario values (prefix: `scenario_`)
 - Deviations (prefix: `d_`)
@@ -628,7 +628,7 @@ plot(data$d_xgap, type = "l", main = "Output Gap Deviation")
 1. **Baseline:** Complete baseline simulation
 2. **Scenario:** Complete scenario simulation
 3. **Deviations:** All deviation variables
-4. **Parameters:** Model parameters used (39 total)
+4. **Parameters:** Model parameters used (40: 37 calibrated, 3 computed)
 5. **Shocks:** Year-by-year shock values for all 9 input types
 
 **Usage:**

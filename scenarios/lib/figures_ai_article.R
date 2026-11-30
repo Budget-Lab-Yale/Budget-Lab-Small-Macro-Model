@@ -1,6 +1,7 @@
 # Generates the 3 figures for AI_scenario.pdf
 source("scenarios/lib/blsmm_theme.R")
 source("scenarios/lib/plot_helpers.R")
+source("scenarios/lib/figure_baselines.R")
 
 # Load in an order that determines plotting order (baseline first)
 results_ai <- list(
@@ -10,6 +11,12 @@ results_ai <- list(
   "S3a: Prod+LF+UI"    = readRDS("scenarios/results/ai_s3a_prod_lf_ui.rds"),
   "S3b: Prod+LF+SSMC"  = readRDS("scenarios/results/ai_s3b_prod_lf_ssmc.rds")
 )
+
+# Stop before plotting unless all five runs share one baseline.
+check_figure_baselines(
+  results_ai,
+  ids = c("baseline", "ai_s1_productivity", "ai_s2_prod_lf", "ai_s3a_prod_lf_ui", "ai_s3b_prod_lf_ssmc"),
+  figure_set = "AI article", published = published_ai_article)
 
 out_dir <- "scenarios/figures/ai_article"
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)

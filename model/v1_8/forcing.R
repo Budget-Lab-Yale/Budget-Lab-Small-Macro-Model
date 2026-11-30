@@ -221,10 +221,10 @@ is_forcing_active <- function(forcing_spec) {
 #' Display which variables are being forced and to what values
 #'
 #' @param forcing_spec Forcing specification
-#' @param years Optional year labels
-print_forcing_summary <- function(forcing_spec, years = NULL) {
+#' @param years Fiscal years of the forcing rows, e.g. baseline_exog$year
+print_forcing_summary <- function(forcing_spec, years) {
   n <- length(forcing_spec$force_xgap)
-  if (is.null(years)) years <- 2026:(2026 + n - 1)
+  if (length(years) != n) stop("years must give one fiscal year per forcing row")
 
   cat("\n")
   cat("================================================================================\n")

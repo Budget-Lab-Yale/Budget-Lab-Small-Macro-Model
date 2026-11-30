@@ -73,8 +73,8 @@ test_that("neutral-rate display phase-in is capped after year ten", {
 })
 
 extend_baseline <- function(n_periods) {
-  exog <- read.csv("data/blsmm_v1_8_forecast_exog.csv", check.names = FALSE)
-  resid <- read.csv("data/blsmm_v1_8_forecast_resid.csv", check.names = FALSE)
+  exog <- read.csv("data/baselines/cbo_2026_02/blsmm_v1_8_forecast_exog.csv", check.names = FALSE)
+  resid <- read.csv("data/baselines/cbo_2026_02/blsmm_v1_8_forecast_resid.csv", check.names = FALSE)
   if (n_periods > nrow(exog)) {
     extra_n <- n_periods - nrow(exog)
     extra_exog <- exog[rep(nrow(exog), extra_n), , drop = FALSE]
@@ -90,8 +90,8 @@ extend_baseline <- function(n_periods) {
 }
 
 test_that("15-, 20-, and 31-year horizons converge without changing overlap years", {
-  history <- read.csv("data/blsmm_v1_8_historical.csv", check.names = FALSE)
-  baseline <- run_baseline_v1_8(verbose = FALSE)
+  history <- read.csv("data/baselines/cbo_2026_02/blsmm_v1_8_historical.csv", check.names = FALSE)
+  baseline <- run_baseline_v1_8(verbose = FALSE, data_dir = "data/baselines/cbo_2026_02")
 
   for (n_periods in c(15, 20, 31)) {
     extended <- extend_baseline(n_periods)

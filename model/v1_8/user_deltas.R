@@ -11,7 +11,7 @@
 #' Initialize all user delta inputs to zero (baseline)
 #' Users can modify these to run alternative scenarios
 #'
-#' @param n_periods Number of forecast periods (default 10 for 2026-2035)
+#' @param n_periods Number of forecast periods (default 10)
 #' @return Data frame with user delta columns
 create_user_deltas <- function(n_periods = 10) {
   data.frame(
@@ -172,10 +172,10 @@ compute_user_inclusive_resid <- function(baseline_resid, user_deltas) {
 #' Display user deltas for inspection
 #'
 #' @param user_deltas User delta data frame
-#' @param years Optional year labels
-print_user_delta_summary <- function(user_deltas, years = NULL) {
+#' @param years Fiscal years of the rows, e.g. baseline_exog$year
+print_user_delta_summary <- function(user_deltas, years) {
   n <- nrow(user_deltas)
-  if (is.null(years)) years <- 2026:(2026 + n - 1)
+  if (length(years) != n) stop("years must give one fiscal year per user-delta row")
 
   cat("\n")
   cat("================================================================================\n")

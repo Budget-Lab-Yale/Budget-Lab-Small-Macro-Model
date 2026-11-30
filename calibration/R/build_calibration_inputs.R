@@ -73,9 +73,10 @@ build_ltbo_calibration_inputs <- function(end_year = 2056,
                                           xgap_decay_residual = config$output_gap$decay_residual,
                                           verify_hash = TRUE) {
   rd <- function(p) read.csv(file.path(root, p), check.names = FALSE)
-  base_exog  <- rd("data/blsmm_v1_8_forecast_exog.csv")    # 2026-2035
-  base_resid <- rd("data/blsmm_v1_8_forecast_resid.csv")   # 2026-2035
-  base_soln  <- rd("data/blsmm_v1_8_baseline_solution.csv")
+  # The LTBO extension splices onto the frozen February 2026 CBO baseline.
+  base_exog  <- rd("data/baselines/cbo_2026_02/blsmm_v1_8_forecast_exog.csv")    # 2026-2035
+  base_resid <- rd("data/baselines/cbo_2026_02/blsmm_v1_8_forecast_resid.csv")   # 2026-2035
+  base_soln  <- rd("data/baselines/cbo_2026_02/blsmm_v1_8_baseline_solution.csv")
 
   overlap_years <- base_exog$year
   split_year <- max(overlap_years)                          # 2035

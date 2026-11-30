@@ -17,9 +17,9 @@ on.exit(setwd(old_wd), add = TRUE)
 source("model/v1_8/calibration.R")
 source("model/v1_8/parameters.R")
 
-baseline_exog <- read.csv("data/blsmm_v1_8_forecast_exog.csv", check.names = FALSE)
-baseline_resid <- read.csv("data/blsmm_v1_8_forecast_resid.csv", check.names = FALSE)
-hist_data <- read.csv("data/blsmm_v1_8_historical.csv", check.names = FALSE)
+baseline_exog <- read.csv("data/baselines/cbo_2026_02/blsmm_v1_8_forecast_exog.csv", check.names = FALSE)
+baseline_resid <- read.csv("data/baselines/cbo_2026_02/blsmm_v1_8_forecast_resid.csv", check.names = FALSE)
+hist_data <- read.csv("data/baselines/cbo_2026_02/blsmm_v1_8_historical.csv", check.names = FALSE)
 
 gold_value <- function(golden, section, variable) {
   golden$value[golden$section == section & golden$variable == variable]
@@ -27,7 +27,8 @@ gold_value <- function(golden, section, variable) {
 
 test_that("original v1.8 workbook solution and structures remain the baseline golden", {
   golden <- read.csv("calibration/golden/original_v1_8_model.csv")
-  result <- run_baseline_v1_8(verbose = FALSE, diagnostics = TRUE)
+  result <- run_baseline_v1_8(verbose = FALSE, diagnostics = TRUE,
+                              data_dir = "data/baselines/cbo_2026_02")
 
   solution_map <- c(
     xgap = "xgap", U = "U", PI = "PI", PIE = "PIE", RF = "RF",
@@ -178,7 +179,7 @@ test_that("SPF forced calibration matches Excel implied residuals and round trip
 })
 
 test_that("calibrated baseline residuals do not double count user shocks", {
-  baseline <- run_baseline_v1_8(verbose = FALSE)
+  baseline <- run_baseline_v1_8(verbose = FALSE, data_dir = "data/baselines/cbo_2026_02")
   forcing <- create_forcing_spec(10)
   forcing$force_xgap[] <- 1
   forcing$forced_xgap <- baseline$xgap + 0.2

@@ -1,0 +1,192 @@
+# Spring reference S for the "what changed since spring" analysis: the 2026 Q1
+# SPF run through the fall (spf_2026q4.yaml) builder rules, with spring-vintage
+# history through FY2025, FY2026 as a forecast year, and the window FY2026-2036.
+# Rules, constants, parameters, mapping, and the tariff block (off here) are the
+# fall config's, including the post-2029 rate rule (rules.rate_tail
+# converge_neutral with parameters.rate_convergence_years 4). Spring-specific
+# choices are commented where they differ.
+survey: 2026Q1
+natural_rate: spf
+fiscal_rule: R4_O1
+tariff_adjustment:
+  enabled: false
+  total_billions: 700
+  first_year: 2027
+  end_year: 2036
+  citation: "CBO publication 62704, August 20, 2026, page 1; larger primary deficits relative to February 2026"
+  allocation_basis:
+    source_id: cbo_budget
+    sheet: Table 1-1
+    label: Customs duties
+    unit: In billions of dollars
+# The November 16 median files, as in spf_2026q4.yaml: every row for surveys
+# through 2026Q3 (all 58 level and 13 growth sheets; 13,456 and 3,016 rows) is
+# identical to the October 14 files (spf_median_level, spf_median_growth),
+# checked 2026-11-16, so S reads the same Q1 rows either way.
+sources:
+  median_level: spf_median_level_20261116
+  median_growth: spf_median_growth_20261116
+  cbo_economic: cbo_economic
+# SPF Q1 release (spfQ126.pdf; manifest spf_q1_release): Table Eight, page 18,
+# prints the 5-year, 5-year-forward, and 10-year CPI and PCE medians.
+survey_metadata:
+  2026Q1:
+    quarter: 2026Q1
+    response_deadline: "response deadline 2026-03-02 (release p. 8)"
+    release_page: spfQ126.pdf
+    long_run_citations:
+      RGDP10: p. 19
+      PROD10: p. 19
+      PCE10: p. 18
+      PCE5YR: p. 18
+      PCE05YF05: p. 18
+      CPI5YR: p. 18
+      CPI05YF05: p. 18
+  2025Q3:
+    quarter: 2025Q3
+    response_deadline: response deadline unavailable in supplied releases
+    release_page: spfq326.pdf
+    long_run_citations:
+      UBAR: p. 7 (includes 2025Q3 and 2026Q3 estimates)
+baseline_files:
+  exog: data/baselines/cbo_2026_02/blsmm_v1_8_forecast_exog.csv
+  history: data/baselines/cbo_2026_02/blsmm_v1_8_historical.csv
+  resid: data/baselines/cbo_2026_02/blsmm_v1_8_forecast_resid.csv
+# NAIRU from the latest survey available in spring (SPF asks it in Q3 surveys).
+nairu_survey: 2025Q3
+# FY2026 is a forecast year; the window runs to FY2036 like the fall build.
+window:
+  first_forecast_year: 2026.0
+  end_year: 2036.0
+  diagnostic_end_year: 2036.0
+constants:
+  fy_weight: 0.75
+  okun: 0.5999999999999999777955
+  gap_weight: 2.0
+  inflation_step: 0.0200000000000000004163
+  inflation_weight: 0.5
+  term_horizon: 10.0
+  interpolation_years: 4.0
+  index_offset: 3.0
+  wedge_weights:
+  - 0.6666666666666666296592
+  - 0.3333333333333333148296
+  - 0.0
+  - 0.0
+mapping:
+  forced_rows:
+    xgap:
+      row: r50_hybrid_output_gap
+      suffix: xgap
+    U:
+      row: r70_unemployment
+      suffix: u
+    PI:
+      row: r65_pgdp_inflation
+      suffix: pi
+    RF:
+      row: r78_ffr
+      suffix: rf
+    MPE10:
+      row: r93_mpe10
+      suffix: mpe
+    TP:
+      row: r94_term_premium
+      suffix: tp
+  other_delta: 0.0
+rules:
+  pce_fy_conversion: quarterly_levels
+  output_gap: derived
+  labor_force: derived
+  productivity: decay_spf
+  pce_tail: derived
+  inflation_anchor: derived
+  potential_anchor: derived
+  # As in the fall config: after CY2029 the funds rate blends into the neutral
+  # rate (rfstar plus this survey's inflation anchor); the 10-year stays held.
+  rate_tail: converge_neutral
+  pgdp_first_year: spf_quarterly
+# SPF Q1 release page 1, annual-average real GDP growth medians (the values in
+# spf_2026q1.yaml annual.RGDP).
+annual:
+  RGDP:
+    '2026': 2.5
+    '2027': 2.1000000000000000888178
+    '2028': 2.1000000000000000888178
+    '2029': 1.8999999999999999111822
+last_survey_year:
+  RGDP: 2029.0
+  UNEMP: 2029.0
+  TBILL: 2029.0
+  TBOND: 2029.0
+  PCE: 2028.0
+  CPI: 2028.0
+  NGDP: 2027.0
+long_run_surveys:
+  RGDP10: 2026Q1
+  PROD10: 2026Q1
+parameters:
+  alternate_plateau: 1.4459999999999999520384
+  pce_initial_amplitude: 0.1335426466814232659974
+  pce_fixed_decay: 0.2404604861405179594414
+  productivity_gdp_per_employed_long_run: 1.33
+  productivity_long_run: 1.649
+  productivity_wedge: -0.318999999999999950262
+  productivity_half_life: 1.7560479346873765216230
+  funds_bill_spread: 0.2099999999999999922284
+  # rules.rate_tail converge_neutral: years over which the funds rate blends
+  # from SPF's last-year level into rfstar + inflation anchor, weight j/N in
+  # year L+j (at the neutral rate from FY2033).
+  rate_convergence_years: 4
+  lf_increment_bracket:
+  - -1.0
+  - 1.0
+# The RGDP10 check window starts at the history year (FY2025) and spans
+# constants.term_horizon years.
+tail:
+  average_first_year: 2026.0
+  average_end_year: 2035.0
+  unemployment_endpoint: 2037.0
+  pce_index_origin: 2028.0
+  lf_solve_first_year: 2025.0
+  lf_solve_end_year: 2034.0
+boundary: quarterly_chain
+ltbo_config: calibration/config/cbo_ltbo_2026.yaml
+# History-year actuals, spring vintage. calibration/inputs/fy2025_actuals_current.csv
+# holds the current vintage for the history-revision block swap.
+actuals_file: calibration/inputs/fy2025_actuals_spring.csv
+current_vintage_actuals_file: calibration/inputs/fy2025_actuals_current.csv
+current_vintage_extracted_source: fy2025_actuals_current_extracted
+actuals:
+  history_year: 2025.0
+  prior_year: 2024.0
+  extracted_source: fy2025_actuals_spring_extracted
+  # FY2026 boundary: 2025Q4 was published before the survey deadline, so the
+  # first forecast year has one actual quarter; 2026Q1-Q3 chain the survey's
+  # quarterly growth medians (suffixes 2-4) from it. Level series average the
+  # survey's quarterly values for 2025Q4-2026Q3 (suffixes 1-4).
+  first_year_actual_quarters: 1
+  # BEA NIPA quarterly levels, retrieved through Haver Analytics into the spring
+  # construction workbook. Written by extract_fy2025_history_actuals.R, which
+  # recomputes them and stops on any difference.
+  boundary:
+    first_year_quarters:
+      gdph: 24055.7000000000007275957614
+      jc: 128.1999999999999886313162
+      jgdp: 130.6359999999999956799002
+    history_quarters:
+      jc:
+      - 124.7030000000000029558578
+      - 125.7590000000000003410605
+      - 126.4240000000000065938366
+      - 127.2930000000000063664629
+    history_year_means:
+      GDP: 23733.125
+      PCE_index: 126.0447500000000076170181
+      PGDP: 127.9484999999999956799002
+    prior_calendar_gdp: 23850.4249999999992724042386
+    suffix:
+      PCE:
+      - 2.1319930704590372982921
+      - 2.7779566856004356267817
+      - 2.8807242887051609514515
