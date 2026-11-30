@@ -628,7 +628,7 @@ plot(data$d_xgap, type = "l", main = "Output Gap Deviation")
 1. **Baseline:** Complete baseline simulation
 2. **Scenario:** Complete scenario simulation
 3. **Deviations:** All deviation variables
-4. **Parameters:** Model parameters used (39 total)
+4. **Parameters:** Model parameters used (40: 37 calibrated, 3 computed)
 5. **Shocks:** Year-by-year shock values for all 9 input types
 
 **Usage:**

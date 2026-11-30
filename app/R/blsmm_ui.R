@@ -779,7 +779,7 @@ ui <- fluidPage(
               tags$li(strong("Frequency:"), " Annual (fiscal years, October 1 – September 30)"),
               tags$li(strong("Version:"), " 1.0"),
               tags$li(strong("Structure:"), " 9 simultaneous equations + pre-simulation block + fiscal block"),
-              tags$li(strong("Parameters:"), " 39 calibrated parameters")
+              tags$li(strong("Parameters:"), " 37 calibrated parameters")
             ),
 
             h5("Model components"),

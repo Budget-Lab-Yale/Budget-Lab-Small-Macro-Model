@@ -1,7 +1,7 @@
 # ==============================================================================
 # BLSMM Parameter Definitions
 # ==============================================================================
-# Defines all 40 calibrated parameters for the structural macroeconomic model.
+# Defines all 40 parameters (37 calibrated, 3 computed) for the structural macroeconomic model.
 # Parameters are calibrated to U.S. data and empirical literature.
 # ==============================================================================
 

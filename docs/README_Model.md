@@ -433,7 +433,7 @@ model/v1_8/
 ├── simulation.R       # Main simulation engine (simulate_blsmm_v1_8)
 ├── solver.R           # Equation solver (solve_period_v1_8)
 ├── equations.R        # 9 core equations
-├── parameters.R       # All 39 parameters with documentation
+├── parameters.R       # All 40 parameters (37 calibrated, 3 computed) with documentation
 ├── debt_proxy.R       # Fiscal block and debt dynamics
 ├── forcing.R          # Experimental endogenous-variable forcing module
 ├── neutral_rate.R     # Endogenous r* calculations
@@ -460,7 +460,7 @@ model/v1_8/
 
 **parameters.R**
 - `create_default_parameters()` function
-- All 39 parameters with documentation
+- All 40 parameters (37 calibrated, 3 computed) with documentation
 - Easy to modify for sensitivity analysis
 
 **debt_proxy.R**
@@ -518,7 +518,7 @@ results <- run_baseline_v1_8(n_periods = 10)
 
 **create_default_parameters()**
 ```r
-# Get all 39 parameters
+# Get all 40 parameters (37 calibrated, 3 computed)
 params <- create_default_parameters()
 ```
 
