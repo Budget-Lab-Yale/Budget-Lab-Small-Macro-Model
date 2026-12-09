@@ -23,8 +23,8 @@ against a fresh build.
 `simulate_blsmm_v1_8()` and `run_baseline_v1_8()` also return eight
 structural-value columns (`*_struct`), eight implied-residual columns
 (`eps*_final`), and `growth_contrib`, the growth contribution to the neutral
-rate. The default output keeps the published columns, which the app's cached
-baseline, the scenario results, and the JavaScript port's parity test use.
+rate. The default output keeps the published columns, which the baseline
+solution in `data/`, the scenario results, and the JavaScript port's parity test use.
 The κ contribution uses `min(year_index/10, 1)`, with `growth_contrib` equal to
 `gradual_growth`. The timing of this growth pass-through is under review and may
 change in a later version.

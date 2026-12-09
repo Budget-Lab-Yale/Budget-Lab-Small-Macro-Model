@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # The project .Rprofile activates renv, which would try to restore the
-      # full Shiny lockfile. These scripts need only nleqslv and jsonlite.
+      # full project lockfile. These scripts need only nleqslv and jsonlite.
       RENV_CONFIG_AUTOLOADER_ENABLED: "false"
     steps:
       - uses: actions/checkout@v5
