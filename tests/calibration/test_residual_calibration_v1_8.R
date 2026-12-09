@@ -215,10 +215,10 @@ test_that("forcing validation rejects missing targets and wrong horizons", {
   )
 })
 
-test_that("default output keeps the published columns the app cache uses", {
-  cached <- readRDS("data/baseline_v1_8_cached.rds")$data
+test_that("default output keeps the published columns of the baseline solution", {
+  solution <- read.csv("data/blsmm_v1_8_baseline_solution.csv", check.names = FALSE)
   result <- run_baseline_v1_8(verbose = FALSE)
-  expect_identical(names(result), names(cached))
+  expect_identical(names(result), names(solution))
   with_diagnostics <- run_baseline_v1_8(verbose = FALSE, diagnostics = TRUE)
   expect_true(all(c("growth_contrib", "xgap_struct", "epsxgap_final") %in%
                     names(with_diagnostics)))

@@ -82,7 +82,7 @@ user_delta_lf = c(-0.519291223,
 
 This path and the vectors above are used in `ai_s3a_prod_lf_ui.R` and `ai_s3b_prod_lf_ssmc.R`, which hold FY2026-FY2035 values and declare the February 2026 CBO baseline (`baseline = "cbo_2026_02"`), on which `run_scenario()` runs them.
 
-`ai_s2_prod_lf.R`, the app's AI preset, is dated FY2027-FY2036 for the default 2026 Q4 SPF baseline. FY2026 is history there, at CBO's FY2026 potential labor force (LFPR 62.41%), so its ramp reaches 60.57% in FY2030 over FY2027-FY2030 with an equal log step relative to CBO's labor-force path; from FY2030 on its labor-force levels equal the path above. Its productivity deltas apply the same 2.181% target to the default baseline's `glqstar` rounded to two decimals, the rounding that reproduces the vector above on the February baseline. Its FY2036 labor-force delta holds the FY2035 value as a placeholder.
+`ai_s2_prod_lf.R`, the interactive's AI preset, is dated FY2027-FY2036 for the default 2026 Q4 SPF baseline. FY2026 is history there, at CBO's FY2026 potential labor force (LFPR 62.41%), so its ramp reaches 60.57% in FY2030 over FY2027-FY2030 with an equal log step relative to CBO's labor-force path; from FY2030 on its labor-force levels equal the path above. Its productivity deltas apply the same 2.181% target to the default baseline's `glqstar` rounded to two decimals, the rounding that reproduces the vector above on the February baseline. Its FY2036 labor-force delta holds the FY2035 value as a placeholder.
 
 ---
 

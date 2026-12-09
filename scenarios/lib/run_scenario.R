@@ -4,7 +4,7 @@
 
 source("model/v1_8/simulation.R")
 source("model/v1_8/user_deltas.R")
-source("app/R/blsmm_helpers.R")
+source("R/blsmm_helpers.R")
 
 # Load the default baseline (data/) once. A scenario whose paths are dated for
 # a frozen baseline in data/baselines/ names that folder in its `baseline`

@@ -14,7 +14,7 @@ source("model/v1_8/parameters.R")
 source("model/v1_8/user_deltas.R")
 source("model/v1_8/simulation.R")
 # read_default_baseline_id() and check_scenario_declared_baseline()
-source("app/R/blsmm_helpers.R")
+source("R/blsmm_helpers.R")
 
 N <- 10
 baseline_exog <- read.csv("data/blsmm_v1_8_forecast_exog.csv", check.names = FALSE)

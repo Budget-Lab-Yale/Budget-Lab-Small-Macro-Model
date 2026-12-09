@@ -483,7 +483,7 @@ model/v1_8/
 
 **user_deltas.R**
 - Processes user inputs (9 types)
-- Maps app tables to model variables
+- Maps user inputs to model variables
 - Applies shocks to baseline
 
 ---
@@ -657,7 +657,7 @@ All years are fiscal years (October 1 - September 30):
 
 For questions about model specification or implementation:
 
-**Documentation:** See main README.md and README_App.md
+**Documentation:** See main README.md
 **Support:** budget.lab@yale.edu
 **Website:** https://budgetlab.yale.edu
 

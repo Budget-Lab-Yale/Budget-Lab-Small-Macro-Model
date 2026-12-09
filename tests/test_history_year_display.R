@@ -1,8 +1,8 @@
-# History-year display values in app/R/blsmm_helpers.R, shared by the Shiny
-# app and js/export-data.R. From the repository root:
+# History-year display values in R/blsmm_helpers.R, used by
+# js/export-data.R. From the repository root:
 #   Rscript --vanilla -e 'source("tests/test_history_year_display.R")'
 library(testthat)
-source("app/R/blsmm_helpers.R")
+source("R/blsmm_helpers.R")
 
 hist <- read.csv("data/blsmm_v1_8_historical.csv", check.names = FALSE)
 H <- max(hist$year)

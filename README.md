@@ -13,7 +13,7 @@ A structural macroeconomic model for fiscal policy analysis, medium-term forecas
 The Budget Lab Small Macro Model (BLSMM) is a calibrated structural macroeconomic model designed for analyzing U.S. fiscal policy and economic forecasts. This repository contains:
 
 1.  **Core Model** (`model/v1_8/`) - Modular R implementation with endogenous r\* and fiscal feedback
-2.  **Interactive App** (`app.R`) - Shiny web application for policy simulations
+2.  **Browser Port** (`js/`) - JavaScript port of the model behind the interactive
 3.  **Test Suite** (`tests/`) - Validation and testing scripts
 4.  **Documentation** (`docs/`) - Comprehensive usage guides
 
@@ -31,12 +31,7 @@ The Budget Lab Small Macro Model (BLSMM) is a calibrated structural macroeconomi
 install.packages(c(
   "nleqslv",        # Nonlinear equation solver
   "dplyr",          # Data manipulation
-  "shiny",          # Web application framework
-  "bslib",          # Modern UI themes
-  "plotly",         # Interactive charts
-  "DT",             # Interactive tables
-  "openxlsx",       # Excel export
-  "shinyjs"         # JavaScript utilities
+  "openxlsx"        # Excel input and output
 ))
 ```
 
@@ -44,35 +39,20 @@ install.packages(c(
 
 Clone or download this repository to your local machine.
 
-### Launch the Interactive App
+### Interactive
 
-``` r
-# Navigate to the project directory
-setwd("path/to/Small Macro Model")
-
-# Launch the app (choose one method):
-source("app.R")                 # Method 1: Direct execution
-shiny::runApp(".")              # Method 2: Using shiny
-# Or in RStudio: Open app.R and click "Run App" button
-```
-
-The application will open instantly in your web browser thanks to baseline caching.
-
-**Note:** First-time users should run `source("cache_baseline.R")` to pre-compute the baseline scenario for instant app loading.
+The interactive is at [interactives.budgetlab.yale.edu/tools/blsmm/](https://interactives.budgetlab.yale.edu/tools/blsmm/).
+It is built in the `budget-lab-interactives` repository on the JavaScript port in `js/` (see
+[Browser version](#browser-version-js) below). It replaced a Shiny app, retired in December 2026;
+the app's code is in this repository's history through tag `v1.8.1`.
 
 ### Project Structure
 
 ```
 Small Macro Model/
-|-- app.R                          # Main Shiny app launcher
-|-- cache_baseline.R               # Baseline pre-computation script
 |-- README.md                      # This file
-|-- app/                           # Shiny app components
-|   `-- R/
-|       |-- blsmm_ui.R             # User interface definition
-|       |-- blsmm_server.R         # Server logic (with caching)
-|       |-- blsmm_plots_v1_8.R     # All 12 dashboard charts
-|       `-- blsmm_helpers.R        # Helper functions
+|-- R/
+|   `-- blsmm_helpers.R            # Baseline id, history-year display values, LFPR conversion
 |-- model/
 |   `-- v1_8/                      # Core model implementation
 |       |-- simulation.R           # Main simulation engine
@@ -99,7 +79,6 @@ Small Macro Model/
 |   |-- blsmm_v1_8_forecast_exog.csv
 |   |-- blsmm_v1_8_forecast_resid.csv
 |   |-- blsmm_v1_8_historical.csv
-|   |-- baseline_v1_8_cached.rds   # App baseline cache (cache_baseline.R)
 |   `-- baselines/                 # Frozen baselines
 |       `-- cbo_2026_02/           # February 2026 CBO baseline, FY2026-FY2035
 |-- calibration/                   # Baseline calibration (see calibration/README.md)
@@ -122,7 +101,6 @@ Small Macro Model/
 |       |-- test_model_functionality_v1_8.R
 |       `-- test_lfpr_conversion.R
 `-- docs/
-    |-- README_App.md              # Application user guide
     `-- README_Model.md            # Complete model documentation
 ```
 
@@ -150,8 +128,8 @@ years FY2027-FY2036, initialized from FY2026. Its top-level keys are:
 | `presets` | The preset scenarios in `PRESET_FILES`, keyed by id |
 
 The two `history_` objects hold the history-year values a chart needs that cannot be read from one
-row of `historical`. `history_year_display()` in `app/R/blsmm_helpers.R` computes them, for both
-`js/export-data.R` and the Shiny app, from `calibration/inputs/fy<history_year>_actuals.csv`, read
+row of `historical`. `history_year_display()` in `R/blsmm_helpers.R` computes them, for
+`js/export-data.R`, from `calibration/inputs/fy<history_year>_actuals.csv`, read
 by variable name and fiscal year, and the history row. It stops, naming the file, when a needed row
 is missing.
 
@@ -245,7 +223,7 @@ To publish, tag the commit and copy `js/blsmm-model.js` and `js/model-data.json`
 **Key Outputs:** - Output gap and real GDP growth - Unemployment rate - Inflation and expectations - Interest rates (short, long, and r\*) - Federal debt dynamics - Fiscal multipliers - Budget balance projections
 
 **Advanced Utilities:**
-- **LFPR Conversion Tools** (`app/R/blsmm_helpers.R`) - Convert labor force participation rate (LFPR) scenarios into model-compatible growth rate inputs
+- **LFPR Conversion Tools** (`R/blsmm_helpers.R`) - Convert labor force participation rate (LFPR) scenarios into model-compatible growth rate inputs
   - `convert_lfpr_to_growth()` - Transform LFPR targets to glfstar deltas
   - `build_lfpr_path()` - Create LFPR paths with linear ramps
   - `summarise_lfpr_scenario()` - Generate audit tables for verification
@@ -260,7 +238,6 @@ is installed with
 ```sh
 Rscript --vanilla calibration/R/pgpf_tables.R calibration/config/spf_2026q4.yaml <out>/calibration <out>
 Rscript --vanilla calibration/R/install_default_baseline.R <out>/package <out>/calibration/q3_solution.csv spf_2026q4
-Rscript --vanilla cache_baseline.R
 ```
 
 `data/blsmm_v1_8_baseline_provenance.csv` gives the rule for each exogenous
@@ -273,7 +250,7 @@ results published before release `v1.8.1` were produced on it. A scenario
 whose vectors cover FY2026-FY2035 declares `baseline = "cbo_2026_02"`, and
 `run_scenario()` runs it on that baseline; it stops if such a scenario is
 given baseline frames for other years. Twelve files in `scenarios/inputs/`
-declare it. The app's presets (`ai_s2_prod_lf.R`, `alt_persistent_inflation.R`,
+declare it. The interactive's presets (`ai_s2_prod_lf.R`, `alt_persistent_inflation.R`,
 `alt_military_conflict.R`) and `baseline.R` have no declaration and run on
 the default baseline, FY2027-FY2036. A scenario without a declaration can
 also be run on the February baseline by adding its three input frames:
@@ -286,7 +263,7 @@ result <- run_scenario(c(scenario, feb))
 
 ### What runs from a clone
 
-The model, the app, the default baseline, the scenarios, the calibration
+The model, the default baseline, the scenarios, the calibration
 solve, and the test suite run from a clone of this repository alone. The
 calibration reads its extracted inputs in `calibration/inputs/` and the
 published workbooks in `calibration/sources/`, verifying each against
@@ -303,18 +280,6 @@ licensed; the manifest records the SHA-256 hash of each.
 -   **Empirically-grounded** multipliers and transmission mechanisms
 -   **Endogenous r**\* adjusts to growth and debt conditions
 -   **Fiscal feedback** links primary outlays to potential labor-force and productivity growth
-
-------------------------------------------------------------------------
-
-## Interactive Application
-
-### Dashboard Features
-
-**12 Real-Time Charts:** 1. Unemployment rate (%) 2. Inflation rate (%) 3. 10-year Treasury yield (%) - 4 series 4. Federal Funds rate (%) - 4 series 5. Budget balance (% of nominal GDP) 6. Debt (% of GDP) 7. Average interest rate on federal debt (%) 8. Total Receipts (% of nominal GDP) 9. Total Outlays (% of nominal GDP) 10. Primary Outlays (% of nominal GDP) 11. Real GDP growth (%) 12. Primary balance (% of nominal GDP)
-
-**8 Deviation Charts:** 1. Budget Balance deviation 2. Unemployment deviation 3. Real GDP growth deviation 4. Inflation deviation 5. Debt/GDP deviation 6. Federal Funds rate deviation 7. 10-Year Treasury yield deviation 8. Primary Balance deviation
-
-**User Features:** - Year-by-year input tables (9 input types) - Editable cells for precise scenario control - Preset scenarios for common analyses - Export to CSV and Excel - Debug/Diagnostics tab with solver details - Detailed results tables (Baseline, Alternative, All Deviations)
 
 ------------------------------------------------------------------------
 
@@ -350,7 +315,7 @@ Perfect for: - Macro courses (undergraduate/graduate) - Policy analysis training
 
 ### System Requirements
 
-**Software:** - R >= 4.0.0 - RStudio (recommended, not required) - Modern web browser (Chrome, Firefox, Safari, Edge)
+**Software:** - R >= 4.0.0 - RStudio (recommended, not required)
 
 **Hardware:** - Any standard desktop or laptop - 4GB RAM recommended - No GPU required
 
@@ -358,9 +323,7 @@ Perfect for: - Macro courses (undergraduate/graduate) - Policy analysis training
 
 ### Dependencies
 
-**Core Packages:** - `nleqslv` - Nonlinear equation solver - `dplyr` - Data manipulation
-
-**App Packages:** - `shiny` - Web application framework - `bslib` - Modern UI themes - `plotly` - Interactive visualization - `DT` - Data tables - `openxlsx` - Excel export - `shinyjs` - JavaScript utilities
+**Core Packages:** - `nleqslv` - Nonlinear equation solver - `dplyr` - Data manipulation - `openxlsx` - Excel input and output
 
 All packages available on CRAN.
 

@@ -14,8 +14,8 @@
 source("js/write-json.R")
 source("model/v1_8/parameters.R")
 # read_default_baseline_id(), check_scenario_declared_baseline(), and
-# history_year_display(), shared with the Shiny app.
-source("app/R/blsmm_helpers.R")
+# history_year_display().
+source("R/blsmm_helpers.R")
 
 # Presets offered by the interactive, in display order.
 PRESET_FILES <- c(
@@ -68,7 +68,7 @@ if (max(historical$year) != history_year) {
 }
 
 # History-year display values (history_year_display() in
-# app/R/blsmm_helpers.R): receipts and outlays, which the history file lacks,
+# R/blsmm_helpers.R): receipts and outlays, which the history file lacks,
 # and real GDP growth, whose two years must come from one data vintage.
 history_display <- history_year_display(
   historical[historical$year == history_year, , drop = FALSE], history_year)

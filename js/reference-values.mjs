@@ -9,7 +9,7 @@
 // each double, so they parse back to the exact value js/blsmm-model.js
 // produced. Presets run with standard expectations, as in run_scenario().
 //
-// Display definitions follow the Shiny app (app/R/blsmm_plots_v1_8.R):
+// Display definitions follow the retired Shiny app (app/R/blsmm_plots_v1_8.R at tag v1.8.1):
 //   debt_pct_gdp             D / GDP$ * 100
 //   deficit_pct_gdp          -BUD / GDP$ * 100
 //   primary_deficit_pct_gdp  -rbudp_star * GDPstar / GDP

@@ -110,7 +110,7 @@ scenarios/
 - S2 (`ai_s2_prod_lf.R`): LFPR declines from 62.4% (FY2026 history) to about 60.6% in FY2030 and 59.2% by FY2035; the other AI files still start from 62.5% in FY2025 on the February 2026 baseline
 - Consistent with Karger et al. (2026) Moderate Economists medians (60.7% in 2030, 57.0% in 2050)
 - The appendix variants (`ai_slow_*`, `ai_rapid_*`) use their own LFPR paths; see `DELTA_CALIBRATION.md`
-- Computed via `convert_lfpr_to_growth()` from `app/R/blsmm_helpers.R`
+- Computed via `convert_lfpr_to_growth()` from `R/blsmm_helpers.R`
 
 ### Outlays Calibration
 - Source values are decimal fractions of GDP
